@@ -19,6 +19,7 @@ export type Post = {
   imageKey: string | null;
   createdAt: string;
   platformStatuses: PostPlatformStatus[];
+  imageUrl: string | null;
 };
 
 export type User = {
