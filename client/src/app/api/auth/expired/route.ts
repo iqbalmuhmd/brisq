@@ -8,7 +8,7 @@ export function GET(request: NextRequest) {
     new URL(paths.auth.login.getHref(next), request.url),
   );
 
-  response.cookies.delete({ name: "token", path: "/" });
-
+  response.cookies.delete({ name: "refresh_token", path: "/" });
+  
   return response;
 }

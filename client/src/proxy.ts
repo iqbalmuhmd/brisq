@@ -2,12 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { paths } from "@/config/paths";
 import { PATHNAME_HEADER } from "@/config/headers";
 
-const TOKEN_COOKIE = "token";
+const SESSION_COOKIE = "refresh_token";
 const AUTH_PAGES = [paths.auth.login.getHref(), paths.auth.register.getHref()];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const hasToken = request.cookies.has(TOKEN_COOKIE);
+  const hasToken = request.cookies.has(SESSION_COOKIE);
 
   if (AUTH_PAGES.includes(pathname)) {
     return hasToken
