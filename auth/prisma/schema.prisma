@@ -15,6 +15,7 @@ model User {
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   platformTokens PlatformToken[]
+  sessions       Session[]
 }
 
 enum Platform {
@@ -32,4 +33,17 @@ model PlatformToken {
   user              User     @relation(fields: [userId], references: [id])
 
   @@unique([userId, platform])
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedAt DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
