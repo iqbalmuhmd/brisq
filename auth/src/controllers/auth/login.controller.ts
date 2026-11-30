@@ -3,10 +3,11 @@ import { buildLoginService } from "../../services/auth/login.service";
 import { ApiResponse } from "@brisq/common";
 import { Logger } from "@brisq/common";
 import {
-  TOKEN_COOKIE_MAX_AGE,
+  REFRESH_COOKIE_NAME,
   TOKEN_COOKIE_NAME,
   tokenCookieOptions,
 } from "../../config/cookie";
+import { ACCESS_TOKEN_TTL_MS, REFRESH_TOKEN_TTL_MS } from "../../config/tokens";
 
 type LoginService = ReturnType<typeof buildLoginService>;
 
@@ -18,9 +19,14 @@ export function buildLoginController(
     const { email, password } = req.body;
     const user = await loginService(email, password);
 
-    res.cookie(TOKEN_COOKIE_NAME, user.token, {
+    res.cookie(TOKEN_COOKIE_NAME, user.accessToken, {
       ...tokenCookieOptions,
-      maxAge: TOKEN_COOKIE_MAX_AGE,
+      maxAge: ACCESS_TOKEN_TTL_MS,
+    });
+
+    res.cookie(REFRESH_COOKIE_NAME, user.refreshToken, {
+      ...tokenCookieOptions,
+      maxAge: REFRESH_TOKEN_TTL_MS,
     });
 
     logger.info("User logged in", { userId: user.userId, email: user.email });

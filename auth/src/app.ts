@@ -5,6 +5,8 @@ import { buildAuthRouter } from "./routes/auth.routes";
 import {
   registerController,
   loginController,
+  refreshController,
+  logoutController,
   meController,
   linkedInController,
   linkedInCallbackController,
@@ -24,6 +26,8 @@ app.use(cookieParser());
 const authRouter = buildAuthRouter({
   registerController,
   loginController,
+  refreshController,
+  logoutController,
   meController,
   linkedInController,
   linkedInCallbackController,

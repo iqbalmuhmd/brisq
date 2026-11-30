@@ -7,4 +7,6 @@ export const mockUserRepository = {
 export const mockTokenService = {
   sign: jest.fn(),
   verify: jest.fn(),
+  generateRefreshToken: jest.fn(),
+  hashRefreshToken: jest.fn(),
 };
