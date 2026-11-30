@@ -6,6 +6,7 @@ const router = Router();
 
 router.post("/register", forwardToAuth);
 router.post("/login", forwardToAuth);
+router.post("/refresh", forwardToAuth);
 router.post("/logout", forwardToAuth);
 router.get("/me", authMiddleware, forwardToAuth);
 router.get("/linkedin", authMiddleware, forwardToAuth);
