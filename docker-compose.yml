@@ -105,14 +105,14 @@ services:
         - action: rebuild
           path: ./common/src
 
-  worker:
+  publisher:
     build:
       context: .
-      dockerfile: worker/Dockerfile
-    container_name: brisq-worker
+      dockerfile: publisher/Dockerfile
+    container_name: brisq-publisher
     stop_grace_period: 30s
     env_file:
-      - path: ./worker/.env.development
+      - path: ./publisher/.env.development
         required: true
     environment:
       - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672
@@ -123,12 +123,12 @@ services:
     develop:
       watch:
         - action: sync
-          path: ./worker/src
-          target: /app/worker/src
+          path: ./publisher/src
+          target: /app/publisher/src
           ignore:
             - node_modules/
         - action: rebuild
-          path: ./worker/package.json
+          path: ./publisher/package.json
         - action: rebuild
           path: ./common/src
 
@@ -156,27 +156,27 @@ services:
         - action: rebuild
           path: ./common/src
 
-  api-gateway:
+  gateway:
     build:
       context: .
-      dockerfile: api-gateway/Dockerfile
-    container_name: brisq-api-gateway
+      dockerfile: gateway/Dockerfile
+    container_name: brisq-gateway
     ports:
       - "3000:3000"
     env_file:
-      - path: ./api-gateway/.env.development
+      - path: ./gateway/.env.development
         required: true
     environment:
       - NODE_ENV=development
     develop:
       watch:
         - action: sync
-          path: ./api-gateway/src
-          target: /app/api-gateway/src
+          path: ./gateway/src
+          target: /app/gateway/src
           ignore:
             - node_modules/
         - action: rebuild
-          path: ./api-gateway/package.json
+          path: ./gateway/package.json
         - action: rebuild
           path: ./common/src
 

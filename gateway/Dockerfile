@@ -4,17 +4,17 @@ WORKDIR /app
 
 COPY package*.json ./
 COPY common/package*.json ./common/
-COPY api-gateway/package*.json ./api-gateway/
+COPY gateway/package*.json ./gateway/
 
 RUN npm install
 
 COPY common/ ./common/
-COPY api-gateway/ ./api-gateway/
+COPY gateway/ ./gateway/
 
 RUN npm run build -w @brisq/common
-RUN npm run build -w api-gateway
+RUN npm run build -w gateway
 
-WORKDIR /app/api-gateway
+WORKDIR /app/gateway
 
 EXPOSE 3000
 
