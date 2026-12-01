@@ -3,4 +3,5 @@ module.exports = {
   testEnvironment: "node",
   testMatch: ["**/*.test.ts"],
   setupFiles: ["dotenv/config"],
+  modulePathIgnorePatterns: ["<rootDir>/dist"],
 };
