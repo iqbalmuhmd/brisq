@@ -1,5 +1,4 @@
 import { Request, Response, NextFunction } from "express";
-import { UnauthorizedError } from "../errors";
 
 export function userContextMiddleware(
   req: Request,
@@ -10,7 +9,9 @@ export function userContextMiddleware(
   const email = req.headers["x-user-email"];
 
   if (typeof userId !== "string" || userId.length === 0) {
-    return next(new UnauthorizedError("Missing user context"));
+    return next(
+      new Error("Missing user context: x-user-id header not set by the gateway"),
+    );
   }
 
   req.user = {

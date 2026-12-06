@@ -1,0 +1,16 @@
+name: gateway
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - "gateway/**"
+      - "common/**"
+      - ".github/workflows/service-ci.yaml"
+
+jobs:
+  ci:
+    uses: ./.github/workflows/service-ci.yaml
+    with:
+      service: gateway
+    secrets: inherit

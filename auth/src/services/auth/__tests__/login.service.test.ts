@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 
 describe("loginService", () => {
-  it("returns token and user data on valid credentials", async () => {
+  it("returns tokens and user data on valid credentials", async () => {
     mockUserRepository.findByEmail.mockResolvedValue({
       id: "user-123",
       email: "test@example.com",
@@ -25,11 +25,19 @@ describe("loginService", () => {
     });
     (bcrypt.compare as jest.Mock).mockResolvedValue(true);
     mockTokenService.sign.mockReturnValue("fake-jwt-token");
-
+    mockTokenService.generateRefreshToken.mockReturnValue("fake-refresh-token");
+    mockTokenService.hashRefreshToken.mockReturnValue("fake-refresh-hash");
+    
     const result = await loginService("test@example.com", "password123");
 
+    expect(mockSessionRepository.createSession).toHaveBeenCalledWith(
+      "user-123",
+      "fake-refresh-hash",
+      expect.any(Date),
+    );
     expect(result).toEqual({
-      token: "fake-jwt-token",
+      accessToken: "fake-jwt-token",
+      refreshToken: "fake-refresh-token",
       userId: "user-123",
       email: "test@example.com",
       name: "Test User",

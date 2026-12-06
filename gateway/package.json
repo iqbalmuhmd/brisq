@@ -1,13 +1,12 @@
 {
-  "name": "api-gateway",
+  "name": "gateway",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
     "dev": "nodemon --watch src --ext ts,json --exec \"tsc && node dist/index.js\" --signal SIGTERM",
     "build": "tsc",
-    "start": "node dist/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node dist/index.js"
   },
   "keywords": [],
   "author": "",
@@ -22,7 +21,7 @@
   "devDependencies": {
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
-    "@types/node": "^25.9.1",
+    "@types/node": "^22",
     "nodemon": "^3.1.14",
     "typescript": "^6.0.3"
   }

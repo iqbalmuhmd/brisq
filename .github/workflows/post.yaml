@@ -1,0 +1,17 @@
+name: post
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - "post/**"
+      - "common/**"
+      - ".github/workflows/service-ci.yaml"
+
+jobs:
+  ci:
+    uses: ./.github/workflows/service-ci.yaml
+    with:
+      service: post
+      uses_prisma: true
+    secrets: inherit

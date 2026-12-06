@@ -1,0 +1,16 @@
+name: asset
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - "asset/**"
+      - "common/**"
+      - ".github/workflows/service-ci.yaml"
+
+jobs:
+  ci:
+    uses: ./.github/workflows/service-ci.yaml
+    with:
+      service: asset
+    secrets: inherit

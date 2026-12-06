@@ -1,18 +1,18 @@
-FROM node:20-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
 COPY package*.json ./
 COPY common/package*.json ./common/
-COPY worker/package*.json ./worker/
+COPY publisher/package*.json ./publisher/
 
 RUN npm install
 
 COPY common/ ./common/
-COPY worker/ ./worker/
+COPY publisher/ ./publisher/
 
 RUN npm run build -w @brisq/common
 
-WORKDIR /app/worker
+WORKDIR /app/publisher
 
 CMD ["npm", "run", "dev"]
