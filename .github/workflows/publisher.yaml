@@ -1,0 +1,16 @@
+name: publisher
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - "publisher/**"
+      - "common/**"
+      - ".github/workflows/service-ci.yaml"
+
+jobs:
+  ci:
+    uses: ./.github/workflows/service-ci.yaml
+    with:
+      service: publisher
+    secrets: inherit
