@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon --watch src --ext ts,json --exec \"tsc && node dist/src/index.js\" --signal SIGTERM",
-    "build": "tsc",
+    "build": "tsc -p tsconfig.build.json",
     "start": "node dist/src/index.js",
     "test": "jest"
   },
