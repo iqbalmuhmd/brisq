@@ -1,10 +1,11 @@
 import { Router, RequestHandler } from "express";
 import { interServiceMiddleware, userContextMiddleware } from "@brisq/common";
-import { logoutController } from "../controllers/auth/logout.controller";
 
 export function buildAuthRouter(deps: {
   registerController: RequestHandler;
   loginController: RequestHandler;
+  refreshController: RequestHandler;
+  logoutController: RequestHandler;
   meController: RequestHandler;
   linkedInController: RequestHandler;
   linkedInCallbackController: RequestHandler;
@@ -16,7 +17,8 @@ export function buildAuthRouter(deps: {
 
   router.post("/register", deps.registerController);
   router.post("/login", deps.loginController);
-  router.post("/logout", logoutController);
+  router.post("/refresh", deps.refreshController);
+  router.post("/logout", deps.logoutController);
   router.get(
     "/me",
     interServiceMiddleware,

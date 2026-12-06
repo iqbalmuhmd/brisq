@@ -29,10 +29,11 @@ export async function forwardToAuth(
 
     const data = await response.json();
 
-    const setCookie = response.headers.get("set-cookie");
-    if (setCookie) {
-      res.setHeader("set-cookie", setCookie);
+    const setCookies = response.headers.getSetCookie();
+    if (setCookies.length > 0) {
+      res.setHeader("set-cookie", setCookies);
     }
+    
     res.status(response.status).json(data);
   } catch (error) {
     next(error);

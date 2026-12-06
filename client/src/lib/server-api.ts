@@ -21,7 +21,7 @@ export async function serverFetch<T>(path: string): Promise<T> {
 
   if (res.status === 401) {
     const currentPage = (await headers()).get(PATHNAME_HEADER) ?? undefined;
-    redirect(paths.auth.expired.getHref(currentPage));
+    redirect(paths.auth.refreshRedirect.getHref(currentPage));
   }
 
   const json = (await res.json().catch(() => null)) as ApiEnvelope<T> | null;

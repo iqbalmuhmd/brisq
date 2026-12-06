@@ -1,11 +1,15 @@
 import { buildLoginService } from "../login.service";
 import { UnauthorizedError } from "@brisq/common";
-import { mockUserRepository, mockTokenService } from ".";
+import { mockUserRepository, mockTokenService, mockSessionRepository } from ".";
 import bcrypt from "bcryptjs";
 
 jest.mock("bcryptjs");
 
-const loginService = buildLoginService(mockUserRepository, mockTokenService);
+const loginService = buildLoginService(
+  mockUserRepository,
+  mockTokenService,
+  mockSessionRepository,
+);
 
 beforeEach(() => {
   jest.clearAllMocks();

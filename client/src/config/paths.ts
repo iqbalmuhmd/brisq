@@ -4,6 +4,10 @@ export const paths = {
   home: {
     getHref: () => "/",
   },
+  unavailable: {
+    getHref: (next?: string) =>
+      `/unavailable${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+  },
   auth: {
     login: {
       getHref: (next?: string) =>
@@ -12,6 +16,10 @@ export const paths = {
     expired: {
       getHref: (next?: string) =>
         `/api/auth/expired${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+    },
+    refreshRedirect: {
+      getHref: (next?: string) =>
+        `/api/auth/refresh-redirect${next ? `?next=${encodeURIComponent(next)}` : ""}`,
     },
     register: {
       getHref: (next?: string) =>
