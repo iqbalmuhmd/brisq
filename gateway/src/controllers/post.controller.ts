@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { config } from "../config/env";
+import { toUpstreamError } from "../utils/toUpstreamError";
 
 export async function forwardToPost(
   req: Request,
@@ -24,6 +25,6 @@ export async function forwardToPost(
     const data = await response.json();
     res.status(response.status).json(data);
   } catch (error) {
-    next(error);
+    next(toUpstreamError(error));
   }
 }

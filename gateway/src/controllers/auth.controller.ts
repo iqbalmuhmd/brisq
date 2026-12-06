@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { config } from "../config/env";
+import { toUpstreamError } from "../utils/toUpstreamError";
 
 export async function forwardToAuth(
   req: Request,
@@ -36,6 +37,6 @@ export async function forwardToAuth(
     
     res.status(response.status).json(data);
   } catch (error) {
-    next(error);
+    next(toUpstreamError(error));
   }
 }

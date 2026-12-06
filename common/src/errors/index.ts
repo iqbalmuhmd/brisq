@@ -1,7 +1,9 @@
-export { ApiError } from './ApiError';
-export { BadRequestError } from './BadRequestError';
-export { UnauthorizedError } from './UnauthorizedError';
-export { ForbiddenError } from './ForbiddenError';
-export { NotFoundError } from './NotFoundError';
-export { ConflictError } from './ConflictError';
-export { InternalServerError } from './InternalServerError';
+export { ApiError } from "./ApiError";
+export { BadRequestError } from "./BadRequestError";
+export { UnauthorizedError } from "./UnauthorizedError";
+export { ForbiddenError } from "./ForbiddenError";
+export { NotFoundError } from "./NotFoundError";
+export { ConflictError } from "./ConflictError";
+export { InternalServerError } from "./InternalServerError";
+export { BadGatewayError } from "./BadGatewayError";
+export { ServiceUnavailableError } from "./ServiceUnavailableError";
