@@ -19,6 +19,7 @@ export type Post = {
   imageKey: string | null;
   createdAt: string;
   platformStatuses: PostPlatformStatus[];
+  imageUrl: string | null;
 };
 
 export type User = {
@@ -34,4 +35,10 @@ export type LinkedInStatus =
 
 export type UploadResult = {
   key: string;
+};
+
+export type PublishPostInput = {
+  content: string;
+  platforms: Platform[];
+  imageKey?: string;
 };
