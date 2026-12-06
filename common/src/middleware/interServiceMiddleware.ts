@@ -1,5 +1,4 @@
 import { Request, Response, NextFunction } from "express";
-import { UnauthorizedError } from "../errors";
 
 export function interServiceMiddleware(
   req: Request,
@@ -9,7 +8,9 @@ export function interServiceMiddleware(
   const secret = req.headers["x-internal-secret"];
 
   if (!secret || secret !== process.env.INTER_SERVICE_SECRET) {
-    return next(new UnauthorizedError("Unauthorized"));
+    return next(
+      new Error("Inter-service auth failed: missing or wrong x-internal-secret"),
+    );
   }
 
   next();

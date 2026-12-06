@@ -207,12 +207,12 @@ describe("GET /auth/me", () => {
     });
   });
 
-  it("returns 401 without the inter-service secret", async () => {
+  it("returns 500 without the inter-service secret", async () => {
     const userId = await registerAndGetUserId();
 
     const res = await request(app).get("/auth/me").set("x-user-id", userId);
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(500);
   });
 
   it("returns 401 when the user does not exist", async () => {
@@ -240,10 +240,10 @@ describe("GET /auth/linkedin", () => {
     expect(res.headers["set-cookie"]).toBeDefined();
   });
 
-  it("returns 401 without gateway headers", async () => {
+  it("returns 500 without gateway headers", async () => {
     const res = await request(app).get("/auth/linkedin");
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(500);
   });
 });
 
@@ -341,10 +341,10 @@ describe("GET /auth/linkedin/status/:platform", () => {
     expect(res.body.data).toHaveProperty("expiresAt");
   });
 
-  it("returns 401 without gateway headers", async () => {
+  it("returns 500 without gateway headers", async () => {
     const res = await request(app).get("/auth/linkedin/status/LINKEDIN");
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(500);
   });
 });
 
@@ -371,9 +371,9 @@ describe("GET /auth/token/:platform", () => {
     expect(res.body.data).toHaveProperty("accessToken", "the-access-token");
   });
 
-  it("returns 401 without the inter-service secret", async () => {
+  it("returns 500 without the inter-service secret", async () => {
     const res = await request(app).get("/auth/token/LINKEDIN");
 
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(500);
   });
 });
