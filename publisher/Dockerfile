@@ -15,4 +15,8 @@ RUN npm run build -w @brisq/common
 
 WORKDIR /app/publisher
 
-CMD ["npm", "run", "dev"]
+RUN npm run build
+
+ENV NODE_ENV=production
+
+CMD ["npm", "start"]

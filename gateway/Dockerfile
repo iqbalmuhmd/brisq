@@ -12,10 +12,13 @@ COPY common/ ./common/
 COPY gateway/ ./gateway/
 
 RUN npm run build -w @brisq/common
-RUN npm run build -w gateway
 
 WORKDIR /app/gateway
 
+RUN npm run build
+
+ENV NODE_ENV=production
+
 EXPOSE 3000
 
-CMD ["npm", "run", "dev"]
+CMD ["npm", "start"]
