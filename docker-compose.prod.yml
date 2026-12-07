@@ -10,6 +10,8 @@ services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    environment:
+      - API_DOMAIN=${API_DOMAIN}
     ports:
       - "80:80"
       - "443:443"
