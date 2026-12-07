@@ -15,6 +15,11 @@ RUN npm run build -w @brisq/common
 
 WORKDIR /app/auth
 
+RUN npx prisma generate
+RUN npm run build
+
+ENV NODE_ENV=production
+
 EXPOSE 3001
 
-CMD ["npm", "run", "dev"]
+CMD ["sh", "-c", "npm run migrate && exec npm start"]

@@ -1,5 +1,11 @@
 import { defineConfig } from "prisma/config";
-import { config } from "./src/config/env";
+import dotenv from "dotenv";
+
+// Not using env.ts here: it crashes when env vars are missing,
+// and the Docker build has none. We only need to load the .env file.
+dotenv.config({
+  path: process.env.NODE_ENV === "test" ? ".env.test" : ".env.development",
+});
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -7,6 +13,6 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: config.db.url,
+    url: process.env.DATABASE_URL,
   },
 });

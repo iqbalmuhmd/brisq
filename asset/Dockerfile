@@ -15,6 +15,10 @@ RUN npm run build -w @brisq/common
 
 WORKDIR /app/asset
 
+RUN npm run build
+
+ENV NODE_ENV=production
+
 EXPOSE 3003
 
-CMD ["npm", "run", "dev"]
+CMD ["npm", "start"]

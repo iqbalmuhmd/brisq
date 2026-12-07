@@ -52,6 +52,7 @@ services:
     build:
       context: .
       dockerfile: auth/Dockerfile
+    command: npm run dev
     container_name: brisq-auth
     env_file:
       - path: ./auth/.env.development
@@ -78,6 +79,7 @@ services:
     build:
       context: .
       dockerfile: post/Dockerfile
+    command: npm run dev
     container_name: brisq-post
     ports:
       - "3002:3002"
@@ -109,6 +111,7 @@ services:
     build:
       context: .
       dockerfile: publisher/Dockerfile
+    command: npm run dev
     container_name: brisq-publisher
     stop_grace_period: 30s
     env_file:
@@ -136,6 +139,7 @@ services:
     build:
       context: .
       dockerfile: asset/Dockerfile
+    command: npm run dev
     container_name: brisq-asset
     ports:
       - "3003:3003"
@@ -160,6 +164,7 @@ services:
     build:
       context: .
       dockerfile: gateway/Dockerfile
+    command: npm run dev
     container_name: brisq-gateway
     ports:
       - "3000:3000"

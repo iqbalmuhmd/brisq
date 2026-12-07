@@ -1,0 +1,143 @@
+name: brisq-prod
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      - API_DOMAIN=${API_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - gateway
+    logging: *logging
+
+  postgres-auth:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${AUTH_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${AUTH_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${AUTH_POSTGRES_DB}
+    volumes:
+      - postgres_auth_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${AUTH_POSTGRES_USER} -d ${AUTH_POSTGRES_DB}",
+        ]
+      interval: 5s
+      retries: 5
+    logging: *logging
+
+  postgres-post:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POST_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POST_POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POST_POSTGRES_DB}
+    volumes:
+      - postgres_post_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POST_POSTGRES_USER} -d ${POST_POSTGRES_DB}",
+        ]
+      interval: 5s
+      retries: 5
+    logging: *logging
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmq-diagnostics -q ping"]
+      interval: 5s
+      retries: 5
+    logging: *logging
+
+  auth:
+    image: ${ECR_REGISTRY}/brisq-auth:latest
+    restart: unless-stopped
+    env_file:
+      - path: ./auth/.env.production
+        required: true
+    environment:
+      - DATABASE_URL=postgresql://${AUTH_POSTGRES_USER}:${AUTH_POSTGRES_PASSWORD}@postgres-auth:5432/${AUTH_POSTGRES_DB}
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+    logging: *logging
+
+  post:
+    image: ${ECR_REGISTRY}/brisq-post:latest
+    restart: unless-stopped
+    env_file:
+      - path: ./post/.env.production
+        required: true
+    environment:
+      - DATABASE_URL=postgresql://${POST_POSTGRES_USER}:${POST_POSTGRES_PASSWORD}@postgres-post:5432/${POST_POSTGRES_DB}
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672
+    depends_on:
+      postgres-post:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    logging: *logging
+
+  publisher:
+    image: ${ECR_REGISTRY}/brisq-publisher:latest
+    restart: unless-stopped
+    stop_grace_period: 30s
+    env_file:
+      - path: ./publisher/.env.production
+        required: true
+    environment:
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASS}@rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    logging: *logging
+
+  asset:
+    image: ${ECR_REGISTRY}/brisq-asset:latest
+    restart: unless-stopped
+    env_file:
+      - path: ./asset/.env.production
+        required: true
+    logging: *logging
+
+  gateway:
+    image: ${ECR_REGISTRY}/brisq-gateway:latest
+    restart: unless-stopped
+    env_file:
+      - path: ./gateway/.env.production
+        required: true
+    logging: *logging
+
+volumes:
+  postgres_auth_data:
+  postgres_post_data:
+  rabbitmq_data:
+  caddy_data:
+  caddy_config:
