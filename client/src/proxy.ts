@@ -3,13 +3,18 @@ import { paths } from "@/config/paths";
 import { PATHNAME_HEADER } from "@/config/headers";
 
 const SESSION_COOKIE = "refresh_token";
-const AUTH_PAGES = [paths.auth.login.getHref(), paths.auth.register.getHref()];
+// Pages only for signed-out users; a signed-in user goes to the dashboard.
+const GUEST_PAGES = [
+  paths.home.getHref(),
+  paths.auth.login.getHref(),
+  paths.auth.register.getHref(),
+];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hasToken = request.cookies.has(SESSION_COOKIE);
 
-  if (AUTH_PAGES.includes(pathname)) {
+  if (GUEST_PAGES.includes(pathname)) {
     return hasToken
       ? NextResponse.redirect(
           new URL(paths.app.dashboard.getHref(), request.url),
@@ -32,6 +37,7 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/",
     "/login",
     "/register",
     "/dashboard/:path*",

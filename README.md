@@ -10,12 +10,6 @@ pipeline.
 | Instagram | 🚧 In progress |
 | Facebook  | 🚧 In progress |
 
-[![auth](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/auth.yaml/badge.svg)](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/auth.yaml)
-[![gateway](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/gateway.yaml/badge.svg)](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/gateway.yaml)
-[![post](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/post.yaml/badge.svg)](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/post.yaml)
-[![publisher](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/publisher.yaml/badge.svg)](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/publisher.yaml)
-[![asset](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/asset.yaml/badge.svg)](https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/asset.yaml)
-
 ## Demo
 
 https://github.com/user-attachments/assets/6acff22b-587b-4e3e-9083-f6c12272b59b
