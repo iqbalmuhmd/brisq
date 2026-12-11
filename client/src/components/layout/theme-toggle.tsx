@@ -10,18 +10,21 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-type ThemeToggleVariant = "sidebar" | "topbar";
+type ThemeToggleVariant = "sidebar" | "topbar" | "header";
 
 const buttonClasses: Record<ThemeToggleVariant, string> = {
   sidebar:
     "size-[30px] rounded-md text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent",
   topbar:
     "size-9 rounded-md bg-card text-muted-foreground hover:bg-accent hover:text-muted-foreground dark:bg-card dark:hover:bg-accent",
+  header:
+    "size-[38px] rounded-full text-foreground-2 hover:bg-accent hover:text-foreground-2 dark:hover:bg-accent",
 };
 
 const iconClasses: Record<ThemeToggleVariant, string> = {
   sidebar: "size-[15px]",
   topbar: "size-4",
+  header: "size-[17px]",
 };
 
 export function ThemeToggle({
