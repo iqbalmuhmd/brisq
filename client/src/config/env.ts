@@ -8,4 +8,5 @@ if (!gatewayUrl) {
 
 export const env = {
   gatewayUrl,
+  originSecret: process.env.ORIGIN_SECRET,
 };

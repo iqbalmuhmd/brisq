@@ -15,7 +15,20 @@ export function errorHandler(
     return;
   }
 
-  console.error(err);
+  if (err instanceof Error) {
+    console.error(
+      JSON.stringify({
+        name: err.name,
+        message: err.message,
+        code: "code" in err ? err.code : undefined,
+        status: "status" in err ? err.status : undefined,
+        stack: err.stack,
+      }),
+    );
+  } else {
+    console.error(JSON.stringify({ thrownType: typeof err }));
+  }
+
   res.status(500).json({
     success: false,
     message: "Internal server error",

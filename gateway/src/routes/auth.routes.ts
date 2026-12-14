@@ -1,11 +1,12 @@
 import { Router } from "express";
 import { authMiddleware } from "@brisq/common";
+import { authRateLimit } from "../middleware/rateLimit";
 import { forwardToAuth } from "../controllers/auth.controller";
 
 const router = Router();
 
-router.post("/register", forwardToAuth);
-router.post("/login", forwardToAuth);
+router.post("/register", authRateLimit, forwardToAuth);
+router.post("/login", authRateLimit, forwardToAuth);
 router.post("/refresh", forwardToAuth);
 router.post("/logout", forwardToAuth);
 router.get("/me", authMiddleware, forwardToAuth);

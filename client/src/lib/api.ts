@@ -29,7 +29,7 @@ const NO_REFRESH_PATHS = [
 async function refreshSession(): Promise<void> {
   let res: Response;
   try {
-    res = await fetch("/api/auth/refresh", { method: "POST" });
+    res = await fetch("/gw/auth/refresh", { method: "POST" });
   } catch {
     throw new ApiRequestError(
       0,
@@ -57,7 +57,7 @@ export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<T> {
-  const url = `/api${path}`;
+  const url = `/gw${path}`;
 
   const headers: Record<string, string> = {};
   let requestBody: BodyInit | undefined;

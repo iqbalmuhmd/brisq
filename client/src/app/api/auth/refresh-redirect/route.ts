@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/config/env";
 import { paths } from "@/config/paths";
+import { gatewayFetch } from "@/lib/gateway-fetch";
 import { safeNext } from "@/features/auth/utils/safe-next";
 
 export async function GET(req: NextRequest) {
@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
   const goTo = (href: string) => NextResponse.redirect(new URL(href, req.url));
   let res: Response;
   try {
-    res = await fetch(`${env.gatewayUrl}/auth/refresh`, {
+    res = await gatewayFetch("/auth/refresh", {
       method: "POST",
       headers: { cookie: req.headers.get("cookie") ?? "" },
       cache: "no-store",

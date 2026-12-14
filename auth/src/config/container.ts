@@ -57,7 +57,7 @@ export const linkedInController = buildLinkedInController(
   logger,
 );
 export const linkedInCallbackController =
-  buildLinkedInCallbackController(linkedInService);
+  buildLinkedInCallbackController(linkedInService, logger);
 
 export const tokenController = buildTokenController(linkedInService, logger);
 export const linkedinStatusController = buildLinkedInStatusController(
