@@ -2,6 +2,8 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.development" });
 import { loadEnv } from "@brisq/common";
 
+const isProduction = process.env.NODE_ENV === "production";
+
 loadEnv([
   "PORT",
   "AUTH_SERVICE_URL",
@@ -9,6 +11,7 @@ loadEnv([
   "ASSET_SERVICE_URL",
   "JWT_SECRET",
   "INTER_SERVICE_SECRET",
+  ...(isProduction ? ["ORIGIN_SECRET"] : []),
 ]);
 
 export const config = {
@@ -27,4 +30,5 @@ export const config = {
     secret: process.env.JWT_SECRET!,
   },
   x_internal_secret: process.env.INTER_SERVICE_SECRET,
+  origin_secret: process.env.ORIGIN_SECRET,
 } as const;
