@@ -1,6 +1,11 @@
 import crypto from "crypto";
 import { buildTokenRepository } from "../../repositories/token/token.repository";
-import { InternalServerError, NotFoundError, Platform } from "@brisq/common";
+import {
+  ForbiddenError,
+  InternalServerError,
+  NotFoundError,
+  Platform,
+} from "@brisq/common";
 
 type LinkedInConfig = {
   clientId: string;
@@ -19,7 +24,7 @@ export function buildLinkedInService(
   linkedinConfig: LinkedInConfig,
   tokenRepository: TokenRepository,
 ) {
-  return {
+  const service = {
     buildAuthUrl() {
       const state = crypto.randomBytes(16).toString("hex");
 
@@ -89,6 +94,37 @@ export function buildLinkedInService(
         expiresAt,
       );
     },
+    // A repeated callback (double click, refresh, back button) fails because
+    // the state cookie is gone or the code was already used. If the first hit
+    // already saved a live token, report success instead of an error.
+    async completeCallback(input: {
+      code: string;
+      state: string;
+      storedState: string | undefined;
+      userId: string;
+    }) {
+      try {
+        if (!input.storedState || input.state !== input.storedState) {
+          throw new ForbiddenError("Invalid state parameter");
+        }
+
+        await service.handleCallback(input.code, input.userId);
+        return { duplicate: false };
+      } catch (error) {
+        let token;
+        try {
+          token = await tokenRepository.getToken(
+            input.userId,
+            Platform.LINKEDIN,
+          );
+        } catch {
+          throw error;
+        }
+
+        if (isTokenLive(token)) return { duplicate: true };
+        throw error;
+      }
+    },
     async getValidToken(userId: string, platform: Platform) {
       const token = await tokenRepository.getToken(userId, platform);
 
@@ -116,4 +152,6 @@ export function buildLinkedInService(
       await tokenRepository.invalidateToken(userId, platform, accessToken);
     },
   };
+
+  return service;
 }
