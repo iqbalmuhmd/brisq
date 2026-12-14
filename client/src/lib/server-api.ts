@@ -1,17 +1,17 @@
 import "server-only";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { env } from "@/config/env";
 import { paths } from "@/config/paths";
 import { ApiRequestError, type ApiEnvelope } from "@/lib/api";
 import { PATHNAME_HEADER } from "@/config/headers";
+import { gatewayFetch } from "@/lib/gateway-fetch";
 
 export async function serverFetch<T>(path: string): Promise<T> {
   const cookieStore = await cookies();
 
   let res: Response;
   try {
-    res = await fetch(`${env.gatewayUrl}${path}`, {
+    res = await gatewayFetch(path, {
       headers: { cookie: cookieStore.toString() },
       cache: "no-store",
     });

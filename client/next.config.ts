@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: "/api/:path*",
+        source: "/gw/:path*",
         destination: `${gatewayUrl}/:path*`,
       },
     ];

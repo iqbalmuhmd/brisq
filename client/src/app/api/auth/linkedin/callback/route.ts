@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { env } from "@/config/env";
 import { type DashboardError, paths } from "@/config/paths";
+import { gatewayFetch } from "@/lib/gateway-fetch";
 
 const CANCEL_ERRORS = [
   "user_cancelled_login",
@@ -25,8 +25,8 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const response = await fetch(
-      `${env.gatewayUrl}/auth/linkedin/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
+    const response = await gatewayFetch(
+      `/auth/linkedin/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
       {
         headers: { cookie: req.headers.get("cookie") ?? "" },
         redirect: "manual",
