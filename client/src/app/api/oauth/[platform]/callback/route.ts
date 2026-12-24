@@ -8,7 +8,12 @@ const CANCEL_ERRORS = [
   "access_denied",
 ];
 
-export async function GET(req: NextRequest) {
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ platform: string }> },
+) {
+  const { platform } = await params;
+
   const dashboard = (error?: DashboardError) =>
     NextResponse.redirect(new URL(paths.app.dashboard.getHref(error), req.url));
 
@@ -26,7 +31,7 @@ export async function GET(req: NextRequest) {
 
   try {
     const response = await gatewayFetch(
-      `/auth/linkedin/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
+      `/auth/oauth/${encodeURIComponent(platform)}/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
       {
         headers: { cookie: req.headers.get("cookie") ?? "" },
         redirect: "manual",
