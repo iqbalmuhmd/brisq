@@ -1,21 +1,26 @@
 import { Request, Response } from "express";
-import { buildLinkedInService } from "../../services/oauth/linkedin.service";
-import { ApiResponse, Logger, NotFoundError, Platform } from "@brisq/common";
+import {
+  ApiResponse,
+  Logger,
+  NotFoundError,
+  parsePlatform,
+} from "@brisq/common";
+import { buildOAuthService } from "../../services/oauth/oauth.service";
 
-type LinkedInService = ReturnType<typeof buildLinkedInService>;
+type OAuthService = ReturnType<typeof buildOAuthService>;
 
 export function buildTokenController(
-  linkedInService: LinkedInService,
+  oauthService: OAuthService,
   logger: Logger,
 ) {
   return async (req: Request, res: Response) => {
-    const { platform } = req.params;
+    const platform = parsePlatform(req.params.platform);
     const userId = req.headers["x-user-id"] as string;
 
     try {
-      const { accessToken, personUrn } = await linkedInService.getValidToken(
+      const { accessToken, personUrn } = await oauthService.getValidToken(
         userId,
-        platform as Platform,
+        platform,
       );
 
       logger.info("Token retrieved for worker", { userId, platform });

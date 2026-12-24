@@ -7,10 +7,10 @@ export function buildAuthRouter(deps: {
   refreshController: RequestHandler;
   logoutController: RequestHandler;
   meController: RequestHandler;
-  linkedInController: RequestHandler;
-  linkedInCallbackController: RequestHandler;
+  oauthStartController: RequestHandler;
+  oauthCallbackController: RequestHandler;
+  oauthStatusController: RequestHandler;
   tokenController: RequestHandler;
-  linkedinStatusController: RequestHandler;
   invalidateTokenController: RequestHandler;
 }) {
   const router = Router();
@@ -25,25 +25,27 @@ export function buildAuthRouter(deps: {
     userContextMiddleware,
     deps.meController,
   );
+
   router.get(
-    "/linkedin",
+    "/oauth/:platform/start",
     interServiceMiddleware,
     userContextMiddleware,
-    deps.linkedInController,
+    deps.oauthStartController,
   );
   router.get(
-    "/linkedin/callback",
+    "/oauth/:platform/callback",
     interServiceMiddleware,
     userContextMiddleware,
-    deps.linkedInCallbackController,
+    deps.oauthCallbackController,
   );
+  router.get(
+    "/oauth/:platform/status",
+    interServiceMiddleware,
+    userContextMiddleware,
+    deps.oauthStatusController,
+  );
+
   router.get("/token/:platform", interServiceMiddleware, deps.tokenController);
-  router.get(
-    "/linkedin/status/:platform",
-    interServiceMiddleware,
-    userContextMiddleware,
-    deps.linkedinStatusController,
-  );
   router.post(
     "/token/:platform/invalidate",
     interServiceMiddleware,
