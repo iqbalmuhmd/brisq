@@ -1,0 +1,214 @@
+import { ForbiddenError, NotFoundError, Platform } from "@brisq/common";
+import { buildOAuthService } from "../oauth.service";
+import { mockTokenRepository } from ".";
+
+const fakeProvider = {
+  buildAuthUrl: jest.fn(),
+  exchangeCode: jest.fn(),
+};
+
+const oauthService = buildOAuthService(
+  { [Platform.LINKEDIN]: fakeProvider },
+  mockTokenRepository,
+);
+
+const HOUR = 60 * 60 * 1000;
+
+beforeEach(() => {
+  jest.resetAllMocks();
+});
+
+describe("buildAuthUrl", () => {
+  it("passes the state it returns to the provider", () => {
+    fakeProvider.buildAuthUrl.mockReturnValue("https://platform.test/allow");
+
+    const { url, state } = oauthService.buildAuthUrl(Platform.LINKEDIN);
+
+    expect(url).toBe("https://platform.test/allow");
+    expect(state).toHaveLength(32);
+    expect(fakeProvider.buildAuthUrl).toHaveBeenCalledWith(state);
+  });
+});
+
+describe("completeCallback", () => {
+  const input = {
+    platform: Platform.LINKEDIN,
+    code: "auth-code",
+    state: "state-1",
+    storedState: "state-1",
+    userId: "user-123",
+  };
+  const newToken = {
+    accessToken: "new-token",
+    refreshToken: null,
+    accountId: "account-1",
+    expiresAt: new Date(Date.now() + HOUR),
+  };
+  const liveToken = { expiresAt: new Date(Date.now() + HOUR) };
+  const expiredToken = { expiresAt: new Date(Date.now() - HOUR) };
+  const exchangeError = new Error("exchange failed");
+
+  it("saves the provider's token for that user and platform", async () => {
+    fakeProvider.exchangeCode.mockResolvedValue(newToken);
+
+    const result = await oauthService.completeCallback(input);
+
+    expect(result).toEqual({ duplicate: false });
+    expect(mockTokenRepository.upsertToken).toHaveBeenCalledWith(
+      "user-123",
+      Platform.LINKEDIN,
+      "new-token",
+      null,
+      "account-1",
+      newToken.expiresAt,
+    );
+  });
+
+  it("rejects a forged state without exchanging the code", async () => {
+    mockTokenRepository.getToken.mockResolvedValue(null);
+
+    await expect(
+      oauthService.completeCallback({ ...input, state: "forged" }),
+    ).rejects.toThrow(ForbiddenError);
+    expect(fakeProvider.exchangeCode).not.toHaveBeenCalled();
+  });
+
+  it("is a duplicate when the cookie is gone but a live token exists", async () => {
+    mockTokenRepository.getToken.mockResolvedValue(liveToken);
+
+    const result = await oauthService.completeCallback({
+      ...input,
+      storedState: undefined,
+    });
+
+    expect(result).toEqual({ duplicate: true });
+    expect(fakeProvider.exchangeCode).not.toHaveBeenCalled();
+  });
+
+  it("is a duplicate when the exchange fails but a live token exists", async () => {
+    fakeProvider.exchangeCode.mockRejectedValue(exchangeError);
+    mockTokenRepository.getToken.mockResolvedValue(liveToken);
+
+    const result = await oauthService.completeCallback(input);
+
+    expect(result).toEqual({ duplicate: true });
+  });
+
+  it.each([
+    ["there is no token", null],
+    ["the token is expired", expiredToken],
+  ])("rethrows the original error when %s", async (_case, savedToken) => {
+    fakeProvider.exchangeCode.mockRejectedValue(exchangeError);
+    mockTokenRepository.getToken.mockResolvedValue(savedToken);
+
+    await expect(oauthService.completeCallback(input)).rejects.toBe(
+      exchangeError,
+    );
+  });
+
+  it("rethrows the original error when the token lookup fails too", async () => {
+    fakeProvider.exchangeCode.mockRejectedValue(exchangeError);
+    mockTokenRepository.getToken.mockRejectedValue(new Error("db down"));
+
+    await expect(oauthService.completeCallback(input)).rejects.toBe(
+      exchangeError,
+    );
+  });
+});
+
+describe("getValidToken", () => {
+  it("throws NotFoundError when there is no token", async () => {
+    mockTokenRepository.getToken.mockResolvedValue(null);
+
+    await expect(
+      oauthService.getValidToken("user-123", Platform.LINKEDIN),
+    ).rejects.toThrow(NotFoundError);
+  });
+
+  it("throws NotFoundError when the token is expired", async () => {
+    mockTokenRepository.getToken.mockResolvedValue({
+      accessToken: "old-token",
+      expiresAt: new Date(Date.now() - HOUR),
+    });
+
+    await expect(
+      oauthService.getValidToken("user-123", Platform.LINKEDIN),
+    ).rejects.toThrow(NotFoundError);
+  });
+
+  it("returns the access token and person urn when the token is valid", async () => {
+    mockTokenRepository.getToken.mockResolvedValue({
+      accessToken: "valid-token",
+      linkedInPersonUrn: "urn-123",
+      expiresAt: new Date(Date.now() + HOUR),
+    });
+
+    const result = await oauthService.getValidToken(
+      "user-123",
+      Platform.LINKEDIN,
+    );
+
+    expect(result).toEqual({
+      accessToken: "valid-token",
+      personUrn: "urn-123",
+    });
+  });
+});
+
+describe("getTokenStatus", () => {
+  it("returns not_connected when there is no token", async () => {
+    mockTokenRepository.getToken.mockResolvedValue(null);
+
+    const result = await oauthService.getTokenStatus(
+      "user-123",
+      Platform.LINKEDIN,
+    );
+
+    expect(result).toEqual({ status: "not_connected" });
+  });
+
+  it("returns expired when the token is expired", async () => {
+    mockTokenRepository.getToken.mockResolvedValue({
+      accessToken: "old-token",
+      expiresAt: new Date(Date.now() - HOUR),
+    });
+
+    const result = await oauthService.getTokenStatus(
+      "user-123",
+      Platform.LINKEDIN,
+    );
+
+    expect(result).toEqual({ status: "expired" });
+  });
+
+  it("returns connected with expiresAt when a token exists", async () => {
+    const expiresAt = new Date(Date.now() + HOUR);
+    mockTokenRepository.getToken.mockResolvedValue({
+      accessToken: "valid-token",
+      expiresAt,
+    });
+
+    const result = await oauthService.getTokenStatus(
+      "user-123",
+      Platform.LINKEDIN,
+    );
+
+    expect(result).toEqual({ status: "connected", expiresAt });
+  });
+});
+
+describe("invalidateToken", () => {
+  it("passes user, platform and token to the repository", async () => {
+    await oauthService.invalidateToken(
+      "user-123",
+      Platform.LINKEDIN,
+      "dead-token",
+    );
+
+    expect(mockTokenRepository.invalidateToken).toHaveBeenCalledWith(
+      "user-123",
+      Platform.LINKEDIN,
+      "dead-token",
+    );
+  });
+});

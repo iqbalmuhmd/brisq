@@ -226,28 +226,30 @@ describe("GET /auth/me", () => {
   });
 });
 
-describe("GET /auth/linkedin", () => {
+describe("GET /auth/oauth/:platform/start", () => {
   it("returns 200 with an auth url and sets a state cookie", async () => {
     const userId = await registerAndGetUserId();
 
     const res = await request(app)
-      .get("/auth/linkedin")
+      .get("/auth/oauth/linkedin/start")
       .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
       .set("x-user-id", userId);
 
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveProperty("url");
-    expect(res.headers["set-cookie"]).toBeDefined();
+
+    const cookies = res.get("Set-Cookie") ?? [];
+    expect(cookies.some((c) => c.startsWith("state_linkedin="))).toBe(true);
   });
 
   it("returns 500 without gateway headers", async () => {
-    const res = await request(app).get("/auth/linkedin");
+    const res = await request(app).get("/auth/oauth/linkedin/start");
 
     expect(res.status).toBe(500);
   });
 });
 
-describe("GET /auth/linkedin/callback", () => {
+describe("GET /auth/oauth/:platform/callback", () => {
   it("saves the token and returns 200 on a valid callback", async () => {
     jest.spyOn(global, "fetch").mockResolvedValue({
       ok: true,
@@ -260,8 +262,8 @@ describe("GET /auth/linkedin/callback", () => {
     const userId = await registerAndGetUserId();
 
     const res = await request(app)
-      .get("/auth/linkedin/callback?code=some-code&state=test-state")
-      .set("Cookie", "state=test-state")
+      .get("/auth/oauth/linkedin/callback?code=some-code&state=test-state")
+      .set("Cookie", "state_linkedin=test-state")
       .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
       .set("x-user-id", userId);
 
@@ -278,21 +280,52 @@ describe("GET /auth/linkedin/callback", () => {
     const userId = await registerAndGetUserId();
 
     const res = await request(app)
-      .get("/auth/linkedin/callback?code=some-code&state=wrong-state")
-      .set("Cookie", "state=test-state")
+      .get("/auth/oauth/linkedin/callback?code=some-code&state=wrong-state")
+      .set("Cookie", "state_linkedin=test-state")
       .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
       .set("x-user-id", userId);
 
     expect(res.status).toBe(403);
   });
+
+  it("only clears its own state cookie, not another platform's", async () => {
+    const userId = await registerAndGetUserId();
+
+    const res = await request(app)
+      .get("/auth/oauth/linkedin/callback?code=some-code&state=wrong-state")
+      .set("Cookie", "state_linkedin=test-state; state_facebook=other-state")
+      .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
+      .set("x-user-id", userId);
+
+    const cookies = res.get("Set-Cookie") ?? [];
+
+    expect(cookies).toHaveLength(1);
+    expect(cookies[0]).toMatch(/^state_linkedin=;/);
+    expect(cookies[0]).toContain("Expires=Thu, 01 Jan 1970");
+  });
 });
 
-describe("GET /auth/linkedin/status/:platform", () => {
+describe("unknown platform", () => {
+  it.each(["start", "callback", "status"])(
+    "returns 400 on /auth/oauth/:platform/%s",
+    async (action) => {
+      const res = await request(app)
+        .get(`/auth/oauth/myspace/${action}`)
+        .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
+        .set("x-user-id", "user-123");
+
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBe("Invalid platform: myspace");
+    },
+  );
+});
+
+describe("GET /auth/oauth/:platform/status", () => {
   it("returns not_connected when there is no token", async () => {
     const userId = await registerAndGetUserId();
 
     const res = await request(app)
-      .get("/auth/linkedin/status/LINKEDIN")
+      .get("/auth/oauth/linkedin/status")
       .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
       .set("x-user-id", userId);
 
@@ -312,7 +345,7 @@ describe("GET /auth/linkedin/status/:platform", () => {
     });
 
     const res = await request(app)
-      .get("/auth/linkedin/status/LINKEDIN")
+      .get("/auth/oauth/linkedin/status")
       .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
       .set("x-user-id", userId);
 
@@ -332,7 +365,7 @@ describe("GET /auth/linkedin/status/:platform", () => {
     });
 
     const res = await request(app)
-      .get("/auth/linkedin/status/LINKEDIN")
+      .get("/auth/oauth/linkedin/status")
       .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
       .set("x-user-id", userId);
 
@@ -342,7 +375,7 @@ describe("GET /auth/linkedin/status/:platform", () => {
   });
 
   it("returns 500 without gateway headers", async () => {
-    const res = await request(app).get("/auth/linkedin/status/LINKEDIN");
+    const res = await request(app).get("/auth/oauth/linkedin/status");
 
     expect(res.status).toBe(500);
   });
