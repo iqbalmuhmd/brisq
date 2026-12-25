@@ -38,8 +38,8 @@ export function buildTokenRepository(prisma: PrismaClient) {
     },
 
     deleteToken: async (userId: string, platform: Platform) => {
-      return prisma.platformToken.delete({
-        where: { userId_platform: { userId, platform } },
+      return prisma.platformToken.deleteMany({
+        where: { userId, platform },
       });
     },
 

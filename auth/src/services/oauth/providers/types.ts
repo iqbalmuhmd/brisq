@@ -8,4 +8,5 @@ export type ProviderToken = {
 export type OAuthProvider = {
   buildAuthUrl(state: string): string;
   exchangeCode(code: string): Promise<ProviderToken>;
+  revokeToken(accessToken: string): Promise<void>;
 };

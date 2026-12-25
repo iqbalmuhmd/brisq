@@ -63,7 +63,7 @@ export function buildOAuthService(
         throw error;
       }
     },
-    
+
     async getValidToken(userId: string, platform: Platform) {
       const token = await tokenRepository.getToken(userId, platform);
 
@@ -93,6 +93,29 @@ export function buildOAuthService(
       accessToken: string,
     ) {
       await tokenRepository.invalidateToken(userId, platform, accessToken);
+    },
+
+    async disconnect(userId: string, platform: Platform) {
+      const token = await tokenRepository.getToken(userId, platform);
+
+      if (!token) return { revoked: true };
+
+      let needsRevoke = isTokenLive(token);
+
+      for (let attempt = 1; attempt <= 2 && needsRevoke; attempt++) {
+        try {
+          await providers[platform].revokeToken(token.accessToken);
+          needsRevoke = false;
+        } catch {
+          // Best effort: disconnecting must not depend on the provider.
+        }
+      }
+
+      // Delete our copy even if the revoke failed. The user asked us to stop,
+      // and a token we no longer use is only a risk to keep.
+      await tokenRepository.deleteToken(userId, platform);
+
+      return { revoked: !needsRevoke };
     },
   };
 }
