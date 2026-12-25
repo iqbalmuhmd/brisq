@@ -23,14 +23,15 @@ enum Platform {
 }
 
 model PlatformToken {
-  id                String   @id @default(cuid())
+  id                String    @id @default(cuid())
   userId            String
   platform          Platform
   accessToken       String
   refreshToken      String?
   linkedInPersonUrn String?
+  revokedAt         DateTime?
   expiresAt         DateTime
-  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, platform])
 }

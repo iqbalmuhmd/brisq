@@ -5,10 +5,10 @@ import { OAuthProvider } from "./providers/types";
 
 type TokenRepository = ReturnType<typeof buildTokenRepository>;
 
-function isTokenLive<T extends { expiresAt: Date }>(
+function isTokenLive<T extends { expiresAt: Date; revokedAt: Date | null }>(
   token: T | null,
 ): token is T {
-  return token !== null && token.expiresAt > new Date();
+  return token !== null && !token.revokedAt && token.expiresAt > new Date();
 }
 
 export function buildOAuthService(
@@ -81,6 +81,7 @@ export function buildOAuthService(
       const token = await tokenRepository.getToken(userId, platform);
 
       if (!token) return { status: "not_connected" as const };
+      if (token.revokedAt) return { status: "revoked" as const };
       if (!isTokenLive(token)) return { status: "expired" as const };
 
       return { status: "connected" as const, expiresAt: token.expiresAt };
