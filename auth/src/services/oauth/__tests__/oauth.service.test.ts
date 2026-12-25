@@ -212,3 +212,45 @@ describe("invalidateToken", () => {
     );
   });
 });
+
+describe("a revoked token", () => {
+  const revokedToken = {
+    accessToken: "revoked-token",
+    expiresAt: new Date(Date.now() + HOUR),
+    revokedAt: new Date(),
+  };
+
+  beforeEach(() => {
+    mockTokenRepository.getToken.mockResolvedValue(revokedToken);
+  });
+
+  it("is reported as revoked", async () => {
+    const result = await oauthService.getTokenStatus(
+      "user-123",
+      Platform.LINKEDIN,
+    );
+
+    expect(result).toEqual({ status: "revoked" });
+  });
+
+  it("is never given to the publisher", async () => {
+    await expect(
+      oauthService.getValidToken("user-123", Platform.LINKEDIN),
+    ).rejects.toThrow(NotFoundError);
+  });
+
+  it("does not turn a failed callback into a duplicate", async () => {
+    const exchangeError = new Error("exchange failed");
+    fakeProvider.exchangeCode.mockRejectedValue(exchangeError);
+
+    await expect(
+      oauthService.completeCallback({
+        platform: Platform.LINKEDIN,
+        code: "auth-code",
+        state: "state-1",
+        storedState: "state-1",
+        userId: "user-123",
+      }),
+    ).rejects.toBe(exchangeError);
+  });
+});
