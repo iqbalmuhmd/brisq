@@ -31,7 +31,12 @@ export type User = {
 export type LinkedInStatus =
   | { status: "connected"; expiresAt: string }
   | { status: "expired" }
+  | { status: "revoked" }
   | { status: "not_connected" };
+
+export type DisconnectResult = {
+  revoked: boolean;
+};
 
 export type UploadResult = {
   key: string;

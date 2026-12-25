@@ -13,5 +13,6 @@ router.get("/me", authMiddleware, forwardToAuth);
 router.get("/oauth/:platform/start", authMiddleware, forwardToAuth);
 router.get("/oauth/:platform/callback", authMiddleware, forwardToAuth);
 router.get("/oauth/:platform/status", authMiddleware, forwardToAuth);
+router.post("/oauth/:platform/disconnect", authMiddleware, forwardToAuth);
 
 export default router;

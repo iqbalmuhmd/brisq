@@ -18,6 +18,7 @@ export function buildTokenRepository(prisma: PrismaClient) {
           refreshToken,
           expiresAt,
           linkedInPersonUrn: personUrn,
+          revokedAt: null,
         },
         create: {
           userId,
@@ -37,17 +38,19 @@ export function buildTokenRepository(prisma: PrismaClient) {
     },
 
     deleteToken: async (userId: string, platform: Platform) => {
-      return prisma.platformToken.delete({
-        where: { userId_platform: { userId, platform } },
+      return prisma.platformToken.deleteMany({
+        where: { userId, platform },
       });
     },
+
     invalidateToken: async (
       userId: string,
       platform: Platform,
       accessToken: string,
     ) => {
-      return prisma.platformToken.deleteMany({
+      return prisma.platformToken.updateMany({
         where: { userId, platform, accessToken },
+        data: { revokedAt: new Date() },
       });
     },
   };

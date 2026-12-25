@@ -1,12 +1,17 @@
 import { Button } from "@/components/ui/button";
+import { DisconnectButton } from "@/features/linkedin/components/disconnect-button";
 import { cn } from "@/lib/utils";
 import type { LinkedInStatus } from "@/types/api";
 
 const CONNECT_URL = "/api/oauth/linkedin/start";
 
+const buttonClasses =
+  "h-8 w-full px-0 text-xs font-medium md:h-9 md:w-auto md:px-3.5 md:text-[13px]";
+
 const dotClasses: Record<LinkedInStatus["status"], string> = {
   connected: "bg-success",
   expired: "bg-warning",
+  revoked: "bg-warning",
   not_connected: "bg-dot-off",
 };
 
@@ -14,17 +19,12 @@ function getStatusLabel(status: LinkedInStatus | null) {
   if (!status) return "Couldn't load your status. Refresh to try again.";
   if (status.status === "connected") return "Connected";
   if (status.status === "expired") return "Connection expired";
+  if (status.status === "revoked") return "Access removed";
   return "Not connected";
 }
 
 export function LinkedInCard({ status }: { status: LinkedInStatus | null }) {
   const isConnected = status?.status === "connected";
-  const actionLabel =
-    status === null
-      ? null
-      : status.status === "not_connected"
-        ? "Connect"
-        : "Reconnect";
 
   return (
     <div className="min-w-0 pt-[18px] pr-2.5 pb-5 pl-0 md:pt-7 md:pr-7 md:pb-8">
@@ -57,16 +57,13 @@ export function LinkedInCard({ status }: { status: LinkedInStatus | null }) {
         </p>
       )}
 
-      {actionLabel && (
-        <Button
-          asChild
-          variant={isConnected ? "outline" : "default"}
-          className={cn(
-            "h-8 w-full px-0 text-xs font-medium md:h-9 md:w-auto md:px-3.5 md:text-[13px]",
-            isConnected && "bg-card text-foreground dark:bg-card",
-          )}
-        >
-          <a href={CONNECT_URL}>{actionLabel}</a>
+      {isConnected && <DisconnectButton className={buttonClasses} />}
+
+      {status && !isConnected && (
+        <Button asChild className={buttonClasses}>
+          <a href={CONNECT_URL}>
+            {status.status === "not_connected" ? "Connect" : "Reconnect"}
+          </a>
         </Button>
       )}
     </div>

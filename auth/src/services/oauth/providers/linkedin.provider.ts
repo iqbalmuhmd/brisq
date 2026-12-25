@@ -61,5 +61,24 @@ export function buildLinkedInProvider(config: LinkedInConfig): OAuthProvider {
         expiresAt: new Date(Date.now() + expires_in * 1000),
       };
     },
+
+    // This endpoint isn't in LinkedIn's OAuth docs. It answers 200 right away,
+    // but the token keeps working for about 5 minutes (tested Dec 2026).
+    async revokeToken(accessToken) {
+      const response = await fetch("https://www.linkedin.com/oauth/v2/revoke", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          client_id: config.clientId,
+          client_secret: config.clientSecret,
+          token: accessToken,
+        }).toString(),
+        signal: AbortSignal.timeout(3000),
+      });
+
+      if (!response.ok) {
+        throw new InternalServerError("LinkedIn did not revoke the token");
+      }
+    },
   };
 }

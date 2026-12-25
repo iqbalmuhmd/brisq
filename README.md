@@ -72,7 +72,7 @@ Only 429 and 503 are retried, with backoff that respects `Retry-After` up to 8 s
 → [`linkedin.handler.ts`](publisher/src/handlers/linkedin.handler.ts), [`retryWithBackoff.ts`](publisher/src/utils/retryWithBackoff.ts)
 
 ### The LinkedIn token dies
-A 401 from LinkedIn invalidates the stored token and fails the post with "LinkedIn session expired — reconnect to retry", instead of using up retries. Once reconnected, the retry endpoint queues it again, and it only allows retries in this case: a rejected token means the post definitely didn't go out.
+A 401 from LinkedIn invalidates the stored token and fails the post with "This account is no longer connected. Reconnect it, then publish again." instead of using up retries. Once reconnected, the retry endpoint queues it again, and it only allows retries in this case: a rejected token means the post definitely didn't go out.
 
 → [`markTokenDeadAndFail.ts`](publisher/src/handlers/markTokenDeadAndFail.ts), [`post.repository.ts`](post/src/repositories/post/post.repository.ts)
 
@@ -111,7 +111,7 @@ Brisq's data is linked records: a post has one status per platform, and a user h
 ### OAuth built by hand, no Passport
 I wanted to understand the flow rather than configure it: the authorization redirect, a random `state` value checked on the callback to block CSRF, and the code-for-token exchange. Auth is the only service that holds LinkedIn tokens. The publisher asks for one through an internal endpoint protected by a shared secret.
 
-→ [`linkedin.service.ts`](auth/src/services/oauth/linkedin.service.ts)
+→ [`oauth.service.ts`](auth/src/services/oauth/oauth.service.ts)
 
 ### Why microservices
 I chose microservices to learn how distributed systems behave by building one, not because Brisq needs the scale. Splitting it into five services forced me to solve problems a single app never shows: services proving their identity to each other with a shared secret, the gateway turning an unreachable service into a 503, publish jobs and results passing through RabbitMQ, separate databases, and an independent CI pipeline and image for each service. A monolith would have been simpler for an app this size. That was the trade-off I accepted to learn this.

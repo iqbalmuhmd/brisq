@@ -10,6 +10,7 @@ export function buildAuthRouter(deps: {
   oauthStartController: RequestHandler;
   oauthCallbackController: RequestHandler;
   oauthStatusController: RequestHandler;
+  oauthDisconnectController: RequestHandler;
   tokenController: RequestHandler;
   invalidateTokenController: RequestHandler;
 }) {
@@ -43,6 +44,12 @@ export function buildAuthRouter(deps: {
     interServiceMiddleware,
     userContextMiddleware,
     deps.oauthStatusController,
+  );
+  router.post(
+    "/oauth/:platform/disconnect",
+    interServiceMiddleware,
+    userContextMiddleware,
+    deps.oauthDisconnectController,
   );
 
   router.get("/token/:platform", interServiceMiddleware, deps.tokenController);

@@ -12,6 +12,7 @@ import {
   oauthCallbackController,
   tokenController,
   oauthStatusController,
+  oauthDisconnectController,
   invalidateTokenController,
 } from "./config/container";
 import { buildMorganMiddleware } from "@brisq/common";
@@ -33,6 +34,7 @@ const authRouter = buildAuthRouter({
   oauthCallbackController,
   tokenController,
   oauthStatusController,
+  oauthDisconnectController,
   invalidateTokenController,
 });
 app.use("/auth", authRouter);

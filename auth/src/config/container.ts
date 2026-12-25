@@ -18,6 +18,7 @@ import { buildMeController } from "../controllers/auth/me.controller";
 import { buildOAuthStartController } from "../controllers/oauth/start.controller";
 import { buildOAuthCallbackController } from "../controllers/oauth/callback.controller";
 import { buildOAuthStatusController } from "../controllers/oauth/status.controller";
+import { buildOAuthDisconnectController } from "../controllers/oauth/disconnect.controller";
 import { buildTokenController } from "../controllers/oauth/token.controller";
 import { buildInvalidateTokenController } from "../controllers/oauth/invalidateToken.controller";
 import { config } from "./env";
@@ -67,6 +68,10 @@ export const oauthCallbackController = buildOAuthCallbackController(
   logger,
 );
 export const oauthStatusController = buildOAuthStatusController(
+  oauthService,
+  logger,
+);
+export const oauthDisconnectController = buildOAuthDisconnectController(
   oauthService,
   logger,
 );

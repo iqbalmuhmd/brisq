@@ -27,6 +27,7 @@ export async function markTokenDeadAndFail(
     platform: job.platform,
     status: "FAILED",
     errorCode: "ACCESS_TOKEN_DEAD",
-    errorMessage: "LinkedIn session expired — reconnect to retry",
+    errorMessage:
+      "This account is no longer connected. Reconnect it, then publish again.",
   });
 }

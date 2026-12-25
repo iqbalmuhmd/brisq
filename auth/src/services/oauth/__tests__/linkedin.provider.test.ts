@@ -106,3 +106,33 @@ describe("exchangeCode", () => {
     );
   });
 });
+
+describe("revokeToken", () => {
+  it("sends the client id, secret and token to LinkedIn", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+
+    await linkedinProvider.revokeToken("the-access-token");
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const [revokeUrl, revokeRequest] = fetchMock.mock.calls[0];
+    expect(revokeUrl).toBe("https://www.linkedin.com/oauth/v2/revoke");
+    expect(revokeRequest.method).toBe("POST");
+    expect(Object.fromEntries(new URLSearchParams(revokeRequest.body))).toEqual(
+      {
+        client_id: fakeConfig.clientId,
+        client_secret: fakeConfig.clientSecret,
+        token: "the-access-token",
+      },
+    );
+  });
+
+  it("throws when LinkedIn doesn't answer ok", async () => {
+    fetchMock.mockResolvedValue({ ok: false });
+
+    const revoke = linkedinProvider.revokeToken("the-access-token");
+
+    await expect(revoke).rejects.toThrow(InternalServerError);
+    await expect(revoke).rejects.toThrow("LinkedIn did not revoke the token");
+  });
+});
