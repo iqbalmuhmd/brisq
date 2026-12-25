@@ -25,6 +25,9 @@ type ComposeFormProps = {
 function getLinkedInNote(status: LinkedInStatus | null): string | null {
   if (status === null) return "Couldn't check your LinkedIn connection.";
   if (status.status === "expired") return "Your LinkedIn connection expired.";
+  if (status.status === "revoked") {
+    return "Brisq no longer has access to your LinkedIn.";
+  }
   if (status.status === "not_connected") return "LinkedIn isn't connected yet.";
   return null;
 }
