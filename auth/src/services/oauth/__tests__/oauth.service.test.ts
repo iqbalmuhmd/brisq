@@ -5,6 +5,7 @@ import { mockTokenRepository } from ".";
 const fakeProvider = {
   buildAuthUrl: jest.fn(),
   exchangeCode: jest.fn(),
+  revokeToken: jest.fn(),
 };
 
 const oauthService = buildOAuthService(
@@ -252,5 +253,85 @@ describe("a revoked token", () => {
         userId: "user-123",
       }),
     ).rejects.toBe(exchangeError);
+  });
+});
+
+describe("disconnect", () => {
+  const liveToken = {
+    accessToken: "live-token",
+    expiresAt: new Date(Date.now() + HOUR),
+    revokedAt: null,
+  };
+  const disconnect = () =>
+    oauthService.disconnect("user-123", Platform.LINKEDIN);
+
+  it("revokes a live token once and deletes our copy", async () => {
+    mockTokenRepository.getToken.mockResolvedValue(liveToken);
+
+    const result = await disconnect();
+
+    expect(result).toEqual({ revoked: true });
+    expect(fakeProvider.revokeToken).toHaveBeenCalledTimes(1);
+    expect(fakeProvider.revokeToken).toHaveBeenCalledWith("live-token");
+    expect(mockTokenRepository.deleteToken).toHaveBeenCalledWith(
+      "user-123",
+      Platform.LINKEDIN,
+    );
+  });
+
+  it("tries again when the first revoke fails", async () => {
+    mockTokenRepository.getToken.mockResolvedValue(liveToken);
+    fakeProvider.revokeToken
+      .mockRejectedValueOnce(new Error("revoke failed"))
+      .mockResolvedValueOnce(undefined);
+
+    const result = await disconnect();
+
+    expect(result).toEqual({ revoked: true });
+    expect(fakeProvider.revokeToken).toHaveBeenCalledTimes(2);
+    expect(mockTokenRepository.deleteToken).toHaveBeenCalledTimes(1);
+  });
+
+  it("still deletes our copy when both revokes fail", async () => {
+    mockTokenRepository.getToken.mockResolvedValue(liveToken);
+    fakeProvider.revokeToken.mockRejectedValue(new Error("revoke failed"));
+
+    const result = await disconnect();
+
+    expect(result).toEqual({ revoked: false });
+    expect(fakeProvider.revokeToken).toHaveBeenCalledTimes(2);
+    expect(mockTokenRepository.deleteToken).toHaveBeenCalledWith(
+      "user-123",
+      Platform.LINKEDIN,
+    );
+  });
+
+  it.each([
+    ["already revoked", { ...liveToken, revokedAt: new Date() }],
+    ["expired", { ...liveToken, expiresAt: new Date(Date.now() - HOUR) }],
+  ])(
+    "deletes a token that is %s without calling the provider",
+    async (_case, deadToken) => {
+      mockTokenRepository.getToken.mockResolvedValue(deadToken);
+
+      const result = await disconnect();
+
+      expect(result).toEqual({ revoked: true });
+      expect(fakeProvider.revokeToken).not.toHaveBeenCalled();
+      expect(mockTokenRepository.deleteToken).toHaveBeenCalledWith(
+        "user-123",
+        Platform.LINKEDIN,
+      );
+    },
+  );
+
+  it("does nothing when nothing is connected", async () => {
+    mockTokenRepository.getToken.mockResolvedValue(null);
+
+    const result = await disconnect();
+
+    expect(result).toEqual({ revoked: true });
+    expect(fakeProvider.revokeToken).not.toHaveBeenCalled();
+    expect(mockTokenRepository.deleteToken).not.toHaveBeenCalled();
   });
 });

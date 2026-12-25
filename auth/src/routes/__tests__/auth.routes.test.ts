@@ -381,6 +381,68 @@ describe("GET /auth/oauth/:platform/status", () => {
   });
 });
 
+describe("POST /auth/oauth/:platform/disconnect", () => {
+  let fetchMock: jest.SpyInstance;
+
+  // Never let these tests call the real LinkedIn.
+  beforeEach(() => {
+    fetchMock = jest
+      .spyOn(global, "fetch")
+      .mockResolvedValue({ ok: true } as Response);
+  });
+
+  afterEach(() => {
+    fetchMock.mockRestore();
+  });
+
+  const disconnect = (userId: string, platform = "linkedin") =>
+    request(app)
+      .post(`/auth/oauth/${platform}/disconnect`)
+      .set("x-internal-secret", process.env.INTER_SERVICE_SECRET!)
+      .set("x-user-id", userId);
+
+  async function registerAndConnect() {
+    const userId = await registerAndGetUserId();
+    await prisma.platformToken.create({
+      data: {
+        userId,
+        platform: "LINKEDIN",
+        accessToken: "the-access-token",
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+    });
+
+    return userId;
+  }
+
+  it("deletes the saved token", async () => {
+    const userId = await registerAndConnect();
+
+    const res = await disconnect(userId);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ revoked: true });
+    expect(await prisma.platformToken.count({ where: { userId } })).toBe(0);
+  });
+
+  it("still returns 200 when called twice", async () => {
+    const userId = await registerAndConnect();
+
+    const first = await disconnect(userId);
+    const second = await disconnect(userId);
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+  });
+
+  it("returns 400 for an unknown platform", async () => {
+    const res = await disconnect("user-123", "myspace");
+
+    expect(res.status).toBe(400);
+    expect(res.body.message).toBe("Invalid platform: myspace");
+  });
+});
+
 describe("GET /auth/token/:platform", () => {
   it("returns the access token for a valid inter-service request", async () => {
     const user = await prisma.user.create({
