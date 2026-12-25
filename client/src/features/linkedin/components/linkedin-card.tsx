@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { LinkedInStatus } from "@/types/api";
 
-const CONNECT_URL = "/api/auth/linkedin/start";
+const CONNECT_URL = "/api/oauth/linkedin/start";
 
 const dotClasses: Record<LinkedInStatus["status"], string> = {
   connected: "bg-success",

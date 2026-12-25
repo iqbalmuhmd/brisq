@@ -9,7 +9,7 @@ export default async function ComposePage() {
       if (err instanceof ApiRequestError) return null;
       throw err;
     }),
-    serverFetch<LinkedInStatus>("/auth/linkedin/status/linkedin").catch(
+    serverFetch<LinkedInStatus>("/auth/oauth/linkedin/status").catch(
       (err) => {
         if (err instanceof ApiRequestError) return null;
         throw err;

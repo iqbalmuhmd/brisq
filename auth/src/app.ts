@@ -8,10 +8,10 @@ import {
   refreshController,
   logoutController,
   meController,
-  linkedInController,
-  linkedInCallbackController,
+  oauthStartController,
+  oauthCallbackController,
   tokenController,
-  linkedinStatusController,
+  oauthStatusController,
   invalidateTokenController,
 } from "./config/container";
 import { buildMorganMiddleware } from "@brisq/common";
@@ -29,10 +29,10 @@ const authRouter = buildAuthRouter({
   refreshController,
   logoutController,
   meController,
-  linkedInController,
-  linkedInCallbackController,
+  oauthStartController,
+  oauthCallbackController,
   tokenController,
-  linkedinStatusController,
+  oauthStatusController,
   invalidateTokenController,
 });
 app.use("/auth", authRouter);

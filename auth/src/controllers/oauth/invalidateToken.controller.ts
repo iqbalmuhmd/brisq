@@ -1,16 +1,16 @@
 import { Request, Response } from "express";
-import { buildLinkedInService } from "../../services/oauth/linkedin.service";
 import {
   ApiResponse,
   BadRequestError,
   Logger,
   parsePlatform,
 } from "@brisq/common";
+import { buildOAuthService } from "../../services/oauth/oauth.service";
 
-type LinkedInService = ReturnType<typeof buildLinkedInService>;
+type OAuthService = ReturnType<typeof buildOAuthService>;
 
 export function buildInvalidateTokenController(
-  linkedInService: LinkedInService,
+  oauthService: OAuthService,
   logger: Logger,
 ) {
   return async (req: Request, res: Response) => {
@@ -22,7 +22,7 @@ export function buildInvalidateTokenController(
       throw new BadRequestError("accessToken must be a non-empty string");
     }
 
-    await linkedInService.invalidateToken(userId, platform, accessToken);
+    await oauthService.invalidateToken(userId, platform, accessToken);
 
     logger.info("Token invalidated", { userId, platform });
 

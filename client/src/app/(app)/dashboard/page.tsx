@@ -8,11 +8,11 @@ import type { LinkedInStatus, User } from "@/types/api";
 
 const oauthMessages: Record<string, { text: string; isError: boolean }> = {
   connection_cancelled: {
-    text: "You cancelled the LinkedIn connection.",
+    text: "You cancelled the connection.",
     isError: false,
   },
   oauth_failed: {
-    text: "Connecting to LinkedIn failed. Please try again.",
+    text: "Couldn't connect your account. Please try again.",
     isError: true,
   },
 };
@@ -29,7 +29,7 @@ export default async function DashboardPage({
       if (err instanceof ApiRequestError) return null;
       throw err;
     }),
-    serverFetch<LinkedInStatus>("/auth/linkedin/status/linkedin").catch(
+    serverFetch<LinkedInStatus>("/auth/oauth/linkedin/status").catch(
       (err) => {
         if (err instanceof ApiRequestError) return null;
         throw err;

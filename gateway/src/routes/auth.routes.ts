@@ -10,8 +10,8 @@ router.post("/login", authRateLimit, forwardToAuth);
 router.post("/refresh", forwardToAuth);
 router.post("/logout", forwardToAuth);
 router.get("/me", authMiddleware, forwardToAuth);
-router.get("/linkedin", authMiddleware, forwardToAuth);
-router.get("/linkedin/callback", authMiddleware, forwardToAuth);
-router.get("/linkedin/status/:platform", authMiddleware, forwardToAuth);
+router.get("/oauth/:platform/start", authMiddleware, forwardToAuth);
+router.get("/oauth/:platform/callback", authMiddleware, forwardToAuth);
+router.get("/oauth/:platform/status", authMiddleware, forwardToAuth);
 
 export default router;
