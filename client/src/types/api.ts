@@ -29,7 +29,7 @@ export type User = {
 };
 
 export type LinkedInStatus =
-  | { status: "connected"; expiresAt: string }
+  | { status: "connected"; expiresAt: string | null }
   | { status: "expired" }
   | { status: "revoked" }
   | { status: "not_connected" };
