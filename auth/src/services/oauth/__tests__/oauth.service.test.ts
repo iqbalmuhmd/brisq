@@ -9,7 +9,10 @@ const fakeProvider = {
 };
 
 const oauthService = buildOAuthService(
-  { [Platform.LINKEDIN]: fakeProvider },
+  {
+    [Platform.LINKEDIN]: fakeProvider,
+    [Platform.FACEBOOK]: fakeProvider,
+  },
   mockTokenRepository,
 );
 
@@ -317,7 +320,7 @@ describe("disconnect", () => {
 
     const result = await disconnect();
 
-    expect(result).toEqual({ revoked: false });
+    expect(result).toEqual({ revoked: false, reason: "revoke failed" });
     expect(fakeProvider.revokeToken).toHaveBeenCalledTimes(2);
     expect(mockTokenRepository.deleteToken).toHaveBeenCalledWith(
       "user-123",

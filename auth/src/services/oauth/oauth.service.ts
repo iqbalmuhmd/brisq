@@ -105,13 +105,16 @@ export function buildOAuthService(
       if (!token) return { revoked: true };
 
       let needsRevoke = isTokenLive(token);
+      let reason: string | undefined;
 
       for (let attempt = 1; attempt <= 2 && needsRevoke; attempt++) {
         try {
           await providers[platform].revokeToken(token.accessToken);
           needsRevoke = false;
-        } catch {
+          reason = undefined;
+        } catch (error) {
           // Best effort: disconnecting must not depend on the provider.
+          reason = error instanceof Error ? error.message : String(error);
         }
       }
 
@@ -119,7 +122,7 @@ export function buildOAuthService(
       // and a token we no longer use is only a risk to keep.
       await tokenRepository.deleteToken(userId, platform);
 
-      return { revoked: !needsRevoke };
+      return { revoked: !needsRevoke, reason };
     },
   };
 }
