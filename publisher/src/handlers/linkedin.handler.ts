@@ -27,13 +27,13 @@ export function buildLinkedInHandler(
 ) {
   return async (job: IJobPayload) => {
     let accessToken: string;
-    let personUrn: string | null;
+    let accountId: string | null;
     let imageUrn: string | undefined;
 
     try {
       const result = await authClient.getToken(job.userId, job.platform);
       accessToken = result.accessToken;
-      personUrn = result.personUrn;
+      accountId = result.accountId;
     } catch (err) {
       if (
         err instanceof JobError &&
@@ -46,7 +46,7 @@ export function buildLinkedInHandler(
       throw err;
     }
 
-    if (!personUrn) {
+    if (!accountId) {
       await markTokenDeadAndFail(
         publishStatusUpdate,
         authClient,
@@ -61,7 +61,7 @@ export function buildLinkedInHandler(
         const bytes = await imageStore.getObject(job.imageKey);
 
         const upload = await retryWithBackoff(
-          () => linkedInClient.initializeImageUpload(accessToken, personUrn),
+          () => linkedInClient.initializeImageUpload(accessToken, accountId),
           3,
           2000,
           shouldRetryUpload,
@@ -93,7 +93,7 @@ export function buildLinkedInHandler(
     try {
       await retryWithBackoff(
         () =>
-          linkedInClient.post(accessToken, personUrn, job.content, imageUrn),
+          linkedInClient.post(accessToken, accountId, job.content, imageUrn),
         3,
         2000,
         shouldRetryPost,

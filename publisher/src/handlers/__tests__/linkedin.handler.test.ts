@@ -48,7 +48,7 @@ beforeEach(() => {
   jest.spyOn(console, "error").mockImplementation(() => {});
   authClient.getToken.mockResolvedValue({
     accessToken: "token-abc",
-    personUrn: "person-1",
+    accountId: "person-1",
   });
   authClient.invalidateToken.mockResolvedValue(undefined);
   linkedInClient.post.mockResolvedValue(undefined);
@@ -132,10 +132,10 @@ describe("linkedInHandler: dead tokens", () => {
     expect(publishStatusUpdate).not.toHaveBeenCalled();
   });
 
-  it("invalidates the token and fails the post when there is no person URN", async () => {
+  it("invalidates the token and fails the post when there is no account id", async () => {
     authClient.getToken.mockResolvedValue({
       accessToken: "token-abc",
-      personUrn: null,
+      accountId: null,
     });
 
     await handle(textJob);

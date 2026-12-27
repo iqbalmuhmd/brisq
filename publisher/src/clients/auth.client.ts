@@ -34,7 +34,7 @@ export function buildAuthClient() {
       }
 
       const result = await response.json();
-      return result.data as { accessToken: string; personUrn: string | null };
+      return result.data as { accessToken: string; accountId: string | null };
     },
     async invalidateToken(
       userId: string,
