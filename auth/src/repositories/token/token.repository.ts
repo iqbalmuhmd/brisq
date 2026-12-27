@@ -8,8 +8,8 @@ export function buildTokenRepository(prisma: PrismaClient) {
       platform: Platform,
       accessToken: string,
       refreshToken: string | null,
-      personUrn: string | null,
-      expiresAt: Date,
+      accountId: string | null,
+      expiresAt: Date | null,
     ) => {
       return prisma.platformToken.upsert({
         where: { userId_platform: { userId, platform } },
@@ -17,7 +17,7 @@ export function buildTokenRepository(prisma: PrismaClient) {
           accessToken,
           refreshToken,
           expiresAt,
-          linkedInPersonUrn: personUrn,
+          accountId,
           revokedAt: null,
         },
         create: {
@@ -26,7 +26,7 @@ export function buildTokenRepository(prisma: PrismaClient) {
           accessToken,
           refreshToken,
           expiresAt,
-          linkedInPersonUrn: personUrn,
+          accountId,
         },
       });
     },

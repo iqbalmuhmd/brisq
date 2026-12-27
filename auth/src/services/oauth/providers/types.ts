@@ -2,7 +2,7 @@ export type ProviderToken = {
   accessToken: string;
   refreshToken: string | null;
   accountId: string;
-  expiresAt: Date;
+  expiresAt: Date | null;
 };
 
 export type OAuthProvider = {
