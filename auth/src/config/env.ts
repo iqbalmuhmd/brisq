@@ -11,6 +11,9 @@ loadEnv([
   "LINKEDIN_CLIENT_ID",
   "LINKEDIN_CLIENT_SECRET",
   "LINKEDIN_REDIRECT_URI",
+  "FACEBOOK_APP_ID",
+  "FACEBOOK_APP_SECRET",
+  "FACEBOOK_REDIRECT_URI",
 ]);
 
 export const config = {
@@ -25,5 +28,10 @@ export const config = {
     clientId: process.env.LINKEDIN_CLIENT_ID!,
     clientSecret: process.env.LINKEDIN_CLIENT_SECRET!,
     redirectUri: process.env.LINKEDIN_REDIRECT_URI!,
+  },
+  facebook: {
+    appId: process.env.FACEBOOK_APP_ID!,
+    appSecret: process.env.FACEBOOK_APP_SECRET!,
+    redirectUri: process.env.FACEBOOK_REDIRECT_URI!,
   },
 } as const;
