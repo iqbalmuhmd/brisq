@@ -1,8 +1,10 @@
 import { Platform, IJobPayload, getChannel } from "@brisq/common";
 import { buildAuthClient } from "../clients/auth.client";
 import { buildLinkedInClient } from "../clients/linkedin.client";
+import { buildFacebookClient } from "../clients/facebook.client";
 import { publishStatusUpdate } from "../messaging/statusPublisher";
 import { buildLinkedInHandler } from "../handlers/linkedin.handler";
+import { buildFacebookHandler } from "../handlers/facebook.handler";
 import { buildJobConsumer } from "../messaging/jobConsumer";
 import { buildPostClient } from "../clients/post.client";
 import { buildS3Client } from "../clients/s3.client";
@@ -23,8 +25,15 @@ const linkedInHandler = buildLinkedInHandler(
   publishStatusUpdate,
 );
 
+const facebookHandler = buildFacebookHandler(
+  authClient,
+  buildFacebookClient(),
+  publishStatusUpdate,
+);
+
 export const handlers: Record<Platform, JobHandler> = {
   [Platform.LINKEDIN]: linkedInHandler,
+  [Platform.FACEBOOK]: facebookHandler,
 };
 
 export const jobConsumer = buildJobConsumer(
