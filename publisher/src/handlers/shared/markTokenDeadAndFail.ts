@@ -1,5 +1,5 @@
 import { IJobPayload, IStatusUpdate } from "@brisq/common";
-import { buildAuthClient } from "../clients/auth.client";
+import { buildAuthClient } from "../../clients/auth.client";
 
 type AuthClient = ReturnType<typeof buildAuthClient>;
 type PublishStatusUpdate = (update: IStatusUpdate) => Promise<void>;
