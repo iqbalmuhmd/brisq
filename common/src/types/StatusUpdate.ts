@@ -6,6 +6,7 @@ export const statusUpdateSchema = z.discriminatedUnion("status", [
     postId: z.string(),
     platform: z.nativeEnum(Platform),
     status: z.literal("SUCCEEDED"),
+    platformPostId: z.string().optional(),
   }),
   z.object({
     postId: z.string(),

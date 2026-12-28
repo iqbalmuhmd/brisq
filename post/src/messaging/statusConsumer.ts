@@ -40,6 +40,8 @@ export function buildStatusConsumer(
     const errorCode = update.status === "FAILED" ? update.errorCode : null;
     const errorMessage =
       update.status === "FAILED" ? update.errorMessage : null;
+    const platformPostId =
+      update.status === "SUCCEEDED" ? (update.platformPostId ?? null) : null;
 
     try {
       const dbResult = await recordPublishResultService(
@@ -48,6 +50,7 @@ export function buildStatusConsumer(
         update.status,
         errorMessage,
         errorCode,
+        platformPostId
       );
 
       if (dbResult.count === 0) {
