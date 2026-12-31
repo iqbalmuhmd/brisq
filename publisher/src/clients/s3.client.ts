@@ -1,5 +1,10 @@
 import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { ImageReadError } from "../errors";
+
+// Anyone with the link can open the image, so it must die quickly.
+// It still has to outlive every retry of the upload that uses it.
+const LINK_LIFETIME_SECONDS = 5 * 60;
 
 export function buildS3Client(client: S3Client, bucket: string) {
   return {
@@ -24,5 +29,12 @@ export function buildS3Client(client: S3Client, bucket: string) {
         );
       }
     },
+
+    // For platforms that download the image themselves. Signing never contacts
+    // S3, so a missing image only shows up when the platform opens the link.
+    createTemporaryLink: (key: string): Promise<string> =>
+      getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), {
+        expiresIn: LINK_LIFETIME_SECONDS,
+      }),
   };
 }

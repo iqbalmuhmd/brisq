@@ -28,6 +28,7 @@ const linkedInHandler = buildLinkedInHandler(
 const facebookHandler = buildFacebookHandler(
   authClient,
   buildFacebookClient(),
+  imageStore,
   publishStatusUpdate,
 );
 
