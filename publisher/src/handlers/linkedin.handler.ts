@@ -90,8 +90,10 @@ export function buildLinkedInHandler(
       }
     }
 
+    let platformPostId: string | undefined;
+
     try {
-      await retryWithBackoff(
+      platformPostId = await retryWithBackoff(
         () =>
           linkedInClient.post(accessToken, accountId, job.content, imageUrn),
         3,
@@ -120,6 +122,7 @@ export function buildLinkedInHandler(
         postId: job.postId,
         platform: job.platform,
         status: "SUCCEEDED",
+        platformPostId,
       });
     } catch (err) {
       throw new StatusSyncError(

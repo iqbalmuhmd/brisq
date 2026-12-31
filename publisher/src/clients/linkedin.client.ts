@@ -89,6 +89,9 @@ export function buildLinkedInClient() {
       });
 
       await throwIfNotOk(response, "post to LinkedIn");
+
+      // The post is already live here, so a missing ID must not be an error.
+      return response.headers.get("x-restli-id") ?? undefined;
     },
   };
 }
