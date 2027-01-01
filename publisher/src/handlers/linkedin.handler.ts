@@ -4,7 +4,7 @@ import { buildLinkedInClient } from "../clients/linkedin.client";
 import { classifyLinkedInError } from "../classifiers/linkedin.classifier";
 import { retryWithBackoff } from "../utils/retryWithBackoff";
 import { JobError, StatusSyncError, UnknownOutcomeError } from "../errors";
-import { markTokenDeadAndFail } from "./markTokenDeadAndFail";
+import { markTokenDeadAndFail } from "./shared/markTokenDeadAndFail";
 import { buildS3Client } from "../clients/s3.client";
 
 type AuthClient = ReturnType<typeof buildAuthClient>;
@@ -90,8 +90,10 @@ export function buildLinkedInHandler(
       }
     }
 
+    let platformPostId: string | undefined;
+
     try {
-      await retryWithBackoff(
+      platformPostId = await retryWithBackoff(
         () =>
           linkedInClient.post(accessToken, accountId, job.content, imageUrn),
         3,
@@ -120,6 +122,7 @@ export function buildLinkedInHandler(
         postId: job.postId,
         platform: job.platform,
         status: "SUCCEEDED",
+        platformPostId,
       });
     } catch (err) {
       throw new StatusSyncError(

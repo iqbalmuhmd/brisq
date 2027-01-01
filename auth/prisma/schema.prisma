@@ -20,6 +20,7 @@ model User {
 
 enum Platform {
   LINKEDIN
+  FACEBOOK
 }
 
 model PlatformToken {

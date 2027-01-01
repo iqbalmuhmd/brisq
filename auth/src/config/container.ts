@@ -10,6 +10,7 @@ import { buildLogoutService } from "../services/auth/logout.service";
 import { buildMeService } from "../services/auth/me.service";
 import { buildOAuthService } from "../services/oauth/oauth.service";
 import { buildLinkedInProvider } from "../services/oauth/providers/linkedin.provider";
+import { buildFacebookProvider } from "../services/oauth/providers/facebook.provider";
 import { buildRegisterController } from "../controllers/auth/register.controller";
 import { buildLoginController } from "../controllers/auth/login.controller";
 import { buildRefreshController } from "../controllers/auth/refresh.controller";
@@ -45,6 +46,7 @@ const meService = buildMeService(userRepository);
 
 const oauthProviders = {
   [Platform.LINKEDIN]: buildLinkedInProvider(config.linkedin),
+  [Platform.FACEBOOK]: buildFacebookProvider(config.facebook),
 };
 const oauthService = buildOAuthService(oauthProviders, tokenRepository);
 

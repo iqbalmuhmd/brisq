@@ -29,7 +29,7 @@ const channel = {
 };
 
 const consumer = buildJobConsumer(
-  { [Platform.LINKEDIN]: handler },
+  { [Platform.LINKEDIN]: handler, [Platform.FACEBOOK]: handler },
   publishStatusUpdate,
   () => channel as unknown as ConfirmChannel,
   postClient as unknown as ConsumerDeps[3],

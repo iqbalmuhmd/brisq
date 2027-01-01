@@ -12,7 +12,7 @@ export function buildOAuthDisconnectController(
     const platform = parsePlatform(req.params.platform);
     const userId = req.user!.userId;
 
-    const { revoked } = await oauthService.disconnect(userId, platform);
+    const { revoked, reason } = await oauthService.disconnect(userId, platform);
 
     if (revoked) {
       logger.info("Platform disconnected", { userId, platform });
@@ -20,6 +20,7 @@ export function buildOAuthDisconnectController(
       logger.warn("Platform disconnected without provider confirmation", {
         userId,
         platform,
+        reason,
       });
     }
 

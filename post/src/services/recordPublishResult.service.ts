@@ -16,6 +16,7 @@ export function buildRecordPublishResultService(
     status: unknown,
     errorMessage: unknown,
     errorCode: unknown,
+    platformPostId: string | null,
   ) => {
     const parsedPlatform = parsePlatform(platform);
 
@@ -42,6 +43,7 @@ export function buildRecordPublishResultService(
       status as PostStatus,
       finalErrorMessage,
       finalErrorCode,
+      platformPostId,
     );
 
     if (result.count === 0) {

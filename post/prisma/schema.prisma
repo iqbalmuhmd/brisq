@@ -15,6 +15,7 @@ enum PostStatus {
 
 enum Platform {
   LINKEDIN
+  FACEBOOK
 }
 
 model Post {
@@ -27,14 +28,15 @@ model Post {
 }
 
 model PostPlatformStatus {
-  id           String     @id @default(cuid())
-  postId       String
-  platform     Platform
-  status       PostStatus @default(PENDING)
-  errorMessage String?
-  errorCode    String?
-  updatedAt    DateTime   @updatedAt
-  post         Post       @relation(fields: [postId], references: [id])
+  id             String     @id @default(cuid())
+  postId         String
+  platform       Platform
+  status         PostStatus @default(PENDING)
+  platformPostId String?
+  errorMessage   String?
+  errorCode      String?
+  updatedAt      DateTime   @updatedAt
+  post           Post       @relation(fields: [postId], references: [id])
 
   @@unique([postId, platform])
 }

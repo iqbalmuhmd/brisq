@@ -80,6 +80,27 @@ describe("linkedInClient", () => {
     expect(body.content).toEqual({ media: { id: "urn:li:image:123" } });
   });
 
+  it("post returns the new post's ID from the x-restli-id header", async () => {
+    fetchSpy.mockResolvedValue(
+      new Response(null, {
+        status: 201,
+        headers: { "x-restli-id": "urn:li:share:123" },
+      }),
+    );
+
+    const id = await client.post("token-abc", "person-1", "Hello");
+
+    expect(id).toBe("urn:li:share:123");
+  });
+
+  it("post still succeeds when LinkedIn sends no ID", async () => {
+    fetchSpy.mockResolvedValue(new Response(null, { status: 201 }));
+
+    const id = await client.post("token-abc", "person-1", "Hello");
+
+    expect(id).toBeUndefined();
+  });
+
   it("throws a JobError with LinkedIn's status and response body when a call fails", async () => {
     fetchSpy.mockResolvedValue(new Response("duplicate post", { status: 422 }));
 

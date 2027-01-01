@@ -51,7 +51,7 @@ beforeEach(() => {
     accountId: "person-1",
   });
   authClient.invalidateToken.mockResolvedValue(undefined);
-  linkedInClient.post.mockResolvedValue(undefined);
+  linkedInClient.post.mockResolvedValue("urn:li:share:123");
   publishStatusUpdate.mockResolvedValue(undefined);
 });
 
@@ -60,7 +60,7 @@ afterEach(() => {
 });
 
 describe("linkedInHandler: success", () => {
-  it("posts the text and marks the post SUCCEEDED", async () => {
+  it("posts the text and marks the post SUCCEEDED with its LinkedIn ID", async () => {
     await handle(textJob);
 
     expect(authClient.getToken).toHaveBeenCalledWith("user-1", Platform.LINKEDIN);
@@ -75,6 +75,7 @@ describe("linkedInHandler: success", () => {
       postId: "post-1",
       platform: Platform.LINKEDIN,
       status: "SUCCEEDED",
+      platformPostId: "urn:li:share:123",
     });
   });
 

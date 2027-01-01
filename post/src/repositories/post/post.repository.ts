@@ -35,10 +35,11 @@ export function buildPostRepository(prisma: PrismaClient) {
       status: PostStatus,
       errorMessage: string | null,
       errorCode: string | null,
+      platformPostId: string | null,
     ) => {
       return prisma.postPlatformStatus.updateMany({
         where: { postId, platform, status: "PENDING" },
-        data: { status, errorMessage, errorCode },
+        data: { status, errorMessage, errorCode, platformPostId },
       });
     },
 
