@@ -137,10 +137,10 @@ describe("getValidToken", () => {
     ).rejects.toThrow(NotFoundError);
   });
 
-  it("returns the access token and person urn when the token is valid", async () => {
+  it("returns the access token and account id when the token is valid", async () => {
     mockTokenRepository.getToken.mockResolvedValue({
       accessToken: "valid-token",
-      linkedInPersonUrn: "urn-123",
+      accountId: "account-1",
       expiresAt: new Date(Date.now() + HOUR),
     });
 
@@ -151,7 +151,26 @@ describe("getValidToken", () => {
 
     expect(result).toEqual({
       accessToken: "valid-token",
-      personUrn: "urn-123",
+      accountId: "account-1",
+    });
+  });
+
+  it("returns the token when it has no expiry date", async () => {
+    mockTokenRepository.getToken.mockResolvedValue({
+      accessToken: "valid-token",
+      accountId: "account-1",
+      expiresAt: null,
+      revokedAt: null,
+    });
+
+    const result = await oauthService.getValidToken(
+      "user-123",
+      Platform.LINKEDIN,
+    );
+
+    expect(result).toEqual({
+      accessToken: "valid-token",
+      accountId: "account-1",
     });
   });
 });

@@ -5,10 +5,14 @@ import { OAuthProvider } from "./providers/types";
 
 type TokenRepository = ReturnType<typeof buildTokenRepository>;
 
-function isTokenLive<T extends { expiresAt: Date; revokedAt: Date | null }>(
-  token: T | null,
-): token is T {
-  return token !== null && !token.revokedAt && token.expiresAt > new Date();
+function isTokenLive<
+  T extends { expiresAt: Date | null; revokedAt: Date | null },
+>(token: T | null): token is T {
+  return (
+    token !== null &&
+    !token.revokedAt &&
+    (token.expiresAt === null || token.expiresAt > new Date())
+  );
 }
 
 export function buildOAuthService(
@@ -73,7 +77,7 @@ export function buildOAuthService(
 
       return {
         accessToken: token.accessToken,
-        personUrn: token.linkedInPersonUrn,
+        accountId: token.accountId,
       };
     },
 

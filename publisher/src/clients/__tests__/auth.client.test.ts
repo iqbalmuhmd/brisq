@@ -18,7 +18,7 @@ describe("authClient", () => {
     fetchSpy.mockResolvedValue(
       new Response(
         JSON.stringify({
-          data: { accessToken: "token-abc", personUrn: "person-1" },
+          data: { accessToken: "token-abc", accountId: "person-1" },
         }),
         { status: 200 },
       ),
@@ -27,7 +27,7 @@ describe("authClient", () => {
     const result = await client.getToken("user-1", Platform.LINKEDIN);
     const [url, options] = fetchSpy.mock.calls[0];
 
-    expect(result).toEqual({ accessToken: "token-abc", personUrn: "person-1" });
+    expect(result).toEqual({ accessToken: "token-abc", accountId: "person-1" });
     expect(url).toBe(`${process.env.AUTH_SERVICE_URL}/auth/token/LINKEDIN`);
     expect(options.headers["x-internal-secret"]).toBe(
       process.env.INTER_SERVICE_SECRET,

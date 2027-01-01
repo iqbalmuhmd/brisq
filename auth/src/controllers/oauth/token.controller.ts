@@ -18,7 +18,7 @@ export function buildTokenController(
     const userId = req.headers["x-user-id"] as string;
 
     try {
-      const { accessToken, personUrn } = await oauthService.getValidToken(
+      const { accessToken, accountId } = await oauthService.getValidToken(
         userId,
         platform,
       );
@@ -28,7 +28,7 @@ export function buildTokenController(
       res.status(200).json(
         new ApiResponse(true, "Token retrieved", {
           accessToken,
-          personUrn,
+          accountId,
           platform,
         }),
       );
