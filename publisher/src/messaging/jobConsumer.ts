@@ -9,6 +9,11 @@ type JobHandler = (job: IJobPayload) => Promise<void>;
 type PublishStatusUpdate = (update: IStatusUpdate) => Promise<void>;
 type PostClient = ReturnType<typeof buildPostClient>;
 
+// The post may be live even though we mark it failed, so the user has to
+// look before posting again or they could publish it twice.
+const UNKNOWN_OUTCOME_MESSAGE =
+  "We couldn't confirm whether this was posted. Check your account before posting it again.";
+
 export function buildJobConsumer(
   handlers: Record<Platform, JobHandler>,
   publishStatusUpdate: PublishStatusUpdate,
@@ -89,7 +94,7 @@ export function buildJobConsumer(
           platform: job.platform,
           status: "FAILED",
           errorCode: "UNKNOWN_OUTCOME",
-          errorMessage: "The outcome of the LinkedIn post is unknown.",
+          errorMessage: UNKNOWN_OUTCOME_MESSAGE,
         });
       } catch (err) {
         console.error("Failed to publish failure status:", err);
@@ -124,7 +129,7 @@ export function buildJobConsumer(
             platform: job.platform,
             status: "FAILED",
             errorCode: "UNKNOWN_OUTCOME",
-            errorMessage: "The outcome of the LinkedIn post is unknown.",
+            errorMessage: UNKNOWN_OUTCOME_MESSAGE,
           });
         } catch (err) {
           console.error("Failed to publish failure status:", err);

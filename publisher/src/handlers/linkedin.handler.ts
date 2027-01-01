@@ -1,7 +1,8 @@
 import { IJobPayload, IStatusUpdate } from "@brisq/common";
 import { buildAuthClient } from "../clients/auth.client";
 import { buildLinkedInClient } from "../clients/linkedin.client";
-import { retryWithBackoff, RETRYABLE_STATUSES_UPLOAD } from "../utils/retryWithBackoff";
+import { classifyLinkedInError } from "../classifiers/linkedin.classifier";
+import { retryWithBackoff } from "../utils/retryWithBackoff";
 import { JobError, StatusSyncError, UnknownOutcomeError } from "../errors";
 import { markTokenDeadAndFail } from "./markTokenDeadAndFail";
 import { buildS3Client } from "../clients/s3.client";
@@ -11,6 +12,12 @@ type LinkedInClient = ReturnType<typeof buildLinkedInClient>;
 type ImageStore = ReturnType<typeof buildS3Client>;
 
 type PublishStatusUpdate = (update: IStatusUpdate) => Promise<void>;
+
+const shouldRetryUpload = (err: unknown) =>
+  classifyLinkedInError(err, "UPLOAD_IMAGE") === "RETRY";
+
+const shouldRetryPost = (err: unknown) =>
+  classifyLinkedInError(err, "CREATE_POST") === "RETRY";
 
 export function buildLinkedInHandler(
   authClient: AuthClient,
@@ -57,7 +64,7 @@ export function buildLinkedInHandler(
           () => linkedInClient.initializeImageUpload(accessToken, personUrn),
           3,
           2000,
-          RETRYABLE_STATUSES_UPLOAD,
+          shouldRetryUpload,
         );
 
         await retryWithBackoff(
@@ -65,12 +72,12 @@ export function buildLinkedInHandler(
             linkedInClient.uploadImage(accessToken, upload.uploadUrl, bytes),
           3,
           2000,
-          RETRYABLE_STATUSES_UPLOAD,
+          shouldRetryUpload,
         );
 
         imageUrn = upload.imageUrn;
       } catch (err) {
-        if (err instanceof JobError && err.status === 401) {
+        if (classifyLinkedInError(err, "UPLOAD_IMAGE") === "DEAD_TOKEN") {
           await markTokenDeadAndFail(
             publishStatusUpdate,
             authClient,
@@ -89,9 +96,12 @@ export function buildLinkedInHandler(
           linkedInClient.post(accessToken, personUrn, job.content, imageUrn),
         3,
         2000,
+        shouldRetryPost,
       );
     } catch (err) {
-      if (err instanceof JobError && err.status === 401) {
+      const result = classifyLinkedInError(err, "CREATE_POST");
+
+      if (result === "DEAD_TOKEN") {
         await markTokenDeadAndFail(
           publishStatusUpdate,
           authClient,
@@ -100,7 +110,7 @@ export function buildLinkedInHandler(
         );
         return;
       }
-      if (!(err instanceof JobError) || [500, 502, 504].includes(err.status)) {
+      if (result === "UNKNOWN_OUTCOME") {
         throw new UnknownOutcomeError("LinkedIn post outcome unknown", err);
       }
       throw err;
