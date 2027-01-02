@@ -1,4 +1,8 @@
-export type DashboardError = "connection_cancelled" | "oauth_failed";
+export type DashboardError =
+  | "connection_cancelled"
+  | "oauth_failed"
+  | "no_page_selected"
+  | "too_many_pages";
 
 export const paths = {
   home: {

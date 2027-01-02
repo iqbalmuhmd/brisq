@@ -77,12 +77,18 @@ export function buildFacebookProvider(config: FacebookConfig): OAuthProvider {
 
       // An empty list is a success response, so nothing else would catch it.
       if (pages.length === 0) {
-        throw new BadRequestError("No Facebook Page was selected");
+        throw new BadRequestError(
+          "No Facebook Page was selected",
+          "NO_PAGE_SELECTED",
+        );
       }
 
       // Picking one ourselves could publish to the wrong Page.
       if (pages.length > 1) {
-        throw new BadRequestError("Only one Facebook Page is supported");
+        throw new BadRequestError(
+          "Only one Facebook Page is supported",
+          "TOO_MANY_PAGES",
+        );
       }
 
       const [page] = pages;

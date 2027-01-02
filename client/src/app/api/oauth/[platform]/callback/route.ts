@@ -8,6 +8,12 @@ const CANCEL_ERRORS = [
   "access_denied",
 ];
 
+// Only these codes get their own message. Anything else stays oauth_failed.
+const ERRORS_BY_CODE = new Map<string, DashboardError>([
+  ["NO_PAGE_SELECTED", "no_page_selected"],
+  ["TOO_MANY_PAGES", "too_many_pages"],
+]);
+
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ platform: string }> },
@@ -39,7 +45,9 @@ export async function GET(
     );
 
     if (!response.ok) {
-      return dashboard("oauth_failed");
+      // The body might not be JSON, like a proxy's HTML error page.
+      const errorBody = await response.json().catch(() => null);
+      return dashboard(ERRORS_BY_CODE.get(errorBody?.code) ?? "oauth_failed");
     }
 
     const body = await response.json();

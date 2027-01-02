@@ -15,6 +15,14 @@ const oauthMessages: Record<string, { text: string; isError: boolean }> = {
     text: "Couldn't connect your account. Please try again.",
     isError: true,
   },
+  no_page_selected: {
+    text: "Brisq couldn't find a Facebook Page to post to. Make sure you have one, then connect again.",
+    isError: true,
+  },
+  too_many_pages: {
+    text: 'Brisq supports one Facebook Page for now. Connect again and choose just one. If Facebook doesn\'t ask, click "Edit previous settings".',
+    isError: true,
+  },
 };
 
 export default async function DashboardPage({
@@ -29,12 +37,10 @@ export default async function DashboardPage({
       if (err instanceof ApiRequestError) return null;
       throw err;
     }),
-    serverFetch<LinkedInStatus>("/auth/oauth/linkedin/status").catch(
-      (err) => {
-        if (err instanceof ApiRequestError) return null;
-        throw err;
-      },
-    ),
+    serverFetch<LinkedInStatus>("/auth/oauth/linkedin/status").catch((err) => {
+      if (err instanceof ApiRequestError) return null;
+      throw err;
+    }),
   ]);
 
   const firstName = user?.name.split(" ")[0];
